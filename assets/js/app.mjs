@@ -16,8 +16,8 @@ const featured = [
 
 const assistantKnowledge = {
   skills: 'George works across Python, Django, DRF, Flask, FastAPI, PHP, JavaScript, React, Vue, PostgreSQL, MySQL, MongoDB, REST, GraphQL, Docker, Kubernetes, AWS, GCP, Azure, BI, machine learning, NLP, LLMs and application security.',
-  sevi: 'George is Data Scientist & Tech Lead at SEVI in Nairobi. Since August 2025, his work has covered fintech analytics, PostgreSQL and Metabase, KPI governance, credit risk, collections, portfolio and lifecycle analysis, data quality, automation and responsible AI.',
-  experience: 'George’s eight listed roles span SEVI, 5ived.com, Creativebits LLC, Upwork, Aqua Links Ke, self-employment, Free Website Guys and Sai Offices. His technology career covers full-stack delivery, data, fintech, AI, deployment, support and technical leadership.',
+  sevi: 'George is Data Scientist & Tech Lead, based in Nairobi, for SEVI, a Netherlands-based fintech with operations in Kenya. He worked for its Netherlands team. Since August 2025, his work has covered fintech analytics, PostgreSQL and Metabase, KPI governance, credit risk, collections, portfolio and lifecycle analysis, data quality, automation and responsible AI.',
+  experience: 'George’s eight listed roles span SEVI (Netherlands-based fintech with operations in Kenya, for whose Netherlands team he worked), 5ived.com, Creativebits LLC, Upwork, Aqua Links Ke, self-employment, Free Website Guys and Sai Offices. His technology career covers full-stack delivery, data, fintech, AI, deployment, support and technical leadership.',
   education: 'George holds a Bachelor’s in Information Technology, training in Financial Modeling & Valuation Analysis, CPA Levels 1 & 2, a Python Programmer certification, and certificates in web development, graphics and computerized accounting.',
   certifications: 'His listed credentials include DEVTOWN Machine Learning & Python and Web Development bootcamps, plus monday.com Project Management certification.',
   projects: 'Featured work includes github-ai-genius, MPESA, ai-document-assistant, GANTECH-HRM, PAWA-Q-A-AI and FREEPBX-AI-. The live explorer lists current public GitHub repositories and labels forks separately.',
@@ -247,7 +247,7 @@ function portfolioAnswer(question, topic = null) {
   if (/language|swahili|english|referee|reference/.test(q)) return assistantKnowledge.languages;
   if (/cv|resume|curriculum|download/.test(q)) return assistantKnowledge.cv;
   if (/experience|career|work|role|job/.test(q)) return assistantKnowledge.experience;
-  return 'I can answer from this portfolio about George’s skills, SEVI role, career history, education, certifications, projects, finance background, languages, referees, contact details or CV.';
+  return 'I can answer from this portfolio about George’s skills, current fintech role, career history, education, certifications, projects, finance background, languages, referees, contact details or CV.';
 }
 
 function initAssistant() {

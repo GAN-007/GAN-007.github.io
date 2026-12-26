@@ -31,7 +31,7 @@ export async function classifyPortfolioQuestion(question, { timeoutMs = 900 } = 
             type: 'choice',
             instructions: 'Which public portfolio topic should answer this question?',
             criteria: {
-              sevi: 'Current SEVI role, fintech work or current employment',
+              sevi: 'Current fintech role, international team experience or current employment',
               skills: 'Technical skills, stack, engineering, data, AI, cloud or security capabilities',
               projects: 'Projects, GitHub repositories, portfolio or things built',
               education: 'Education, university, college, degree or studies',
