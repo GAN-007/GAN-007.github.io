@@ -1,18 +1,9 @@
-import { repoCache } from './repo-cache.mjs';
-import { classifyPortfolioQuestion, portfolioTopic } from './system-one.mjs';
+import { repoCache } from './repo-cache.mjs?v=5';
+import { classifyPortfolioQuestion, portfolioTopic } from './system-one.mjs?v=5';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const featured = [
-  ['github-ai-genius', 'AI / Developer Tooling', 'Go-based original repository in my public GitHub portfolio.'],
-  ['MPESA', 'FinTech / Payments', 'M-Pesa integration work and payment engineering.'],
-  ['ai-document-assistant', 'AI / Documents', 'AI-assisted document workflow project.'],
-  ['GANTECH-HRM', 'Enterprise / HR', 'Human-resource management platform work.'],
-  ['PAWA-Q-A-AI', 'AI / Q&A', 'AI question-and-answer platform.'],
-  ['FREEPBX-AI-', 'AI / Telecom', 'AI-assisted telephony and FreePBX experimentation.']
-];
 
 const assistantKnowledge = {
   skills: 'George works across Python, Django, DRF, Flask, FastAPI, PHP, JavaScript, React, Vue, PostgreSQL, MySQL, MongoDB, REST, GraphQL, Docker, Kubernetes, AWS, GCP, Azure, BI, machine learning, NLP, LLMs and application security.',
@@ -20,20 +11,23 @@ const assistantKnowledge = {
   experience: 'George’s eight listed roles span SEVI (Netherlands-based fintech with operations in Kenya, for whose Netherlands team he worked), 5ived.com, Creativebits LLC, Upwork, Aqua Links Ke, self-employment, Free Website Guys and Sai Offices. His technology career covers full-stack delivery, data, fintech, AI, deployment, support and technical leadership.',
   education: 'George holds a Bachelor’s in Information Technology, training in Financial Modeling & Valuation Analysis, CPA Levels 1 & 2, a Python Programmer certification, and certificates in web development, graphics and computerized accounting.',
   certifications: 'His listed credentials include DEVTOWN Machine Learning & Python and Web Development bootcamps, plus monday.com Project Management certification.',
-  projects: 'Featured work includes github-ai-genius, MPESA, ai-document-assistant, GANTECH-HRM, PAWA-Q-A-AI and FREEPBX-AI-. The live explorer lists current public GitHub repositories and labels forks separately.',
+  projects: 'Featured work includes github-ai-genius, MPESA, ai-document-assistant, GANTECH-HRM, PAWA-Q-A-AI and FREEPBX-AI-. The Projects section contains direct repository links, public work samples and a searchable GitHub explorer that labels forks separately.',
   finance: 'George combines software and data engineering with financial modelling, accounting, credit-risk, repayment, collections, reconciliation, valuation, Sage and QuickBooks experience.',
   contact: 'George is based in Nairobi, Kenya. Email georgenyamema@gmail.com, call +254 745 970 119, or use the GitHub and LinkedIn links in the Contact section.',
   languages: 'George lists English and Swahili at native or professional fluency. Referees are available upon request.',
-  cv: 'Use Download CV near the top of the page for the PDF, or open the web CV for an accessible browser and print version.'
+  cv: 'Use Download CV near the top of the page for the PDF, or Read web CV for an accessible browser and print version.'
 };
 
 let repoData = [];
 
 function isPublicRepo(repo) {
-  return repo?.private === false && repo.visibility === 'public';
+  if (repo?.private !== false || repo.visibility !== 'public' || typeof repo.name !== 'string') return false;
+  try {
+    const url = new URL(repo.html_url);
+    return url.protocol === 'https:' && url.hostname === 'github.com' &&
+      url.pathname.toLowerCase() === `/gan-007/${encodeURIComponent(repo.name).toLowerCase()}`;
+  } catch { return false; }
 }
-
-const cachedPublicNames = new Set(repoCache.filter(isPublicRepo).map(repo => repo.name));
 
 function create(tag, className, text) {
   const node = document.createElement(tag);
@@ -53,6 +47,7 @@ function externalLink(label, href) {
 function initNavigation() {
   const menu = $('#menu');
   const mobile = $('#mobile');
+  if (!menu || !mobile) return;
   const closeMenu = () => {
     mobile.classList.remove('open');
     menu.setAttribute('aria-expanded', 'false');
@@ -66,28 +61,43 @@ function initNavigation() {
   });
   $$('#mobile a').forEach(link => link.addEventListener('click', closeMenu));
   addEventListener('resize', () => { if (innerWidth > 1000) closeMenu(); }, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobile.classList.contains('open')) {
+      closeMenu(); menu.focus();
+    }
+  });
+  document.documentElement.classList.add('nav-ready');
 
   const header = $('#header');
   const progress = $('.progress i');
-  const updateScroll = () => {
-    const scrollable = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    progress.style.width = `${Math.min(100, scrollY / scrollable * 100)}%`;
-    header.style.borderBottomColor = scrollY > 20 ? '#17304f' : 'transparent';
-  };
-  updateScroll();
-  addEventListener('scroll', updateScroll, { passive: true });
-
-  const links = $$('.nav nav a');
+  const links = $$('.nav nav a, #mobile a');
   const sections = $$('main section[id]');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        links.forEach(link => link.classList.toggle('active', link.hash === `#${entry.target.id}`));
-      });
-    }, { rootMargin: '-42% 0px -52%' });
-    sections.forEach(section => observer.observe(section));
-  }
+  const setActive = id => links.forEach(link => {
+    const active = link.hash === `#${id}`;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+  let queued = false;
+  const updateScroll = () => {
+    queued = false;
+    const scrollable = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (progress) progress.style.width = `${Math.min(100, Math.max(0, scrollY / scrollable * 100))}%`;
+    if (header) header.style.borderBottomColor = scrollY > 20 ? '#17304f' : 'transparent';
+    let current = sections[0]?.id;
+    const threshold = Math.max(130, innerHeight * .28);
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= threshold) current = section.id;
+    }
+    if (scrollY >= scrollable - 4 && sections.length) current = sections.at(-1).id;
+    if (current) setActive(current);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(updateScroll); } };
+  updateScroll();
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  addEventListener('hashchange', queue);
+  // Leave native anchor navigation intact: works on touch, keyboard and without JS.
 }
 
 function initReveals() {
@@ -128,7 +138,7 @@ function initCounters() {
 }
 
 function initTypewriter() {
-  if (reducedMotion) return;
+  if (reducedMotion || !$('#typed')) return;
   const words = ['full-stack systems', 'fintech analytics', 'data engineering', 'AI-assisted workflows', 'technical leadership', 'automation with impact'];
   const element = $('#typed');
   let wordIndex = 0;
@@ -154,19 +164,6 @@ function initTypewriter() {
   addEventListener('pagehide', () => clearTimeout(timer), { once: true });
 }
 
-function projectCard(name, tag, description) {
-  const article = create('article');
-  const top = create('div', 'project-top');
-  top.append(create('span', 'tag', tag), create('span', '', '↗'));
-  article.append(top, create('h3', '', name), create('p', '', description), externalLink('View repository ↗', `https://github.com/GAN-007/${encodeURIComponent(name)}`));
-  return article;
-}
-
-function renderFeatured() {
-  const box = $('#featured');
-  featured.filter(([name]) => cachedPublicNames.has(name)).forEach(item => box.append(projectCard(...item)));
-}
-
 function repoCard(repo) {
   const article = create('article');
   const top = create('div', 'repo-top');
@@ -175,52 +172,84 @@ function repoCard(repo) {
   return article;
 }
 
-function renderRepos(filter = 'all') {
+const PAGE_SIZE = 18;
+let repoFilter = 'all';
+let repoQuery = '';
+let repoLimit = PAGE_SIZE;
+let repoSource = 'cached selection';
+
+function renderRepos() {
   const box = $('#repos');
-  const filtered = repoData.filter(isPublicRepo).filter(repo => filter === 'all' || (filter === 'fork' ? repo.fork : !repo.fork)).slice(0, 18);
+  const status = $('#repoStatus');
+  const more = $('#repoMore');
+  const query = repoQuery.trim().toLowerCase();
+  const filtered = repoData.filter(isPublicRepo).filter(repo =>
+    (repoFilter === 'all' || (repoFilter === 'fork' ? repo.fork : !repo.fork)) &&
+    (!query || [repo.name, repo.description, repo.language].some(value => String(value || '').toLowerCase().includes(query)))
+  );
   box.replaceChildren();
-  if (!filtered.length) {
-    box.append(create('p', 'muted', 'No repositories in this filter.'));
-    return;
+  const shown = filtered.slice(0, repoLimit);
+  if (!shown.length) box.append(create('p', 'muted', 'No repositories match this search or filter.'));
+  else {
+    const fragment = document.createDocumentFragment();
+    shown.forEach(repo => fragment.append(repoCard(repo)));
+    box.append(fragment);
   }
-  const fragment = document.createDocumentFragment();
-  filtered.forEach(repo => fragment.append(repoCard(repo)));
-  box.append(fragment);
+  status.textContent = `Showing ${shown.length} of ${filtered.length} matching public repositories (${repoSource}).`;
+  more.hidden = filtered.length <= repoLimit;
 }
 
 async function loadRepos() {
-  const status = $('#repoStatus');
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
-    const response = await fetch('https://api.github.com/users/GAN-007/repos?per_page=100&sort=updated', {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller.signal
-    });
-    clearTimeout(timeout);
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-    const data = await response.json();
-    repoData = data.map(({ name, description, html_url, language, fork, private: isPrivate, visibility }) => ({ name, description, html_url, language, fork, private: isPrivate, visibility })).filter(isPublicRepo);
-    status.textContent = `${repoData.length} public repositories loaded from GitHub.`;
-  } catch {
-    repoData = repoCache.filter(isPublicRepo);
-    status.textContent = 'Live GitHub data is unavailable; showing a curated cached selection.';
-  }
-  renderRepos('all');
-
+  // Wire the controls and paint cached data immediately, not after a network call.
+  const filters = $('#repoFilters');
+  const controls = $('#repoControls');
+  const search = $('#repoSearch');
+  const more = $('#repoMore');
+  if (!filters || !controls || !search || !more || !$('#repos') || !$('#repoStatus')) return;
+  repoData = repoCache.filter(isPublicRepo);
+  filters.hidden = controls.hidden = false;
   $$('.filter').forEach(button => button.addEventListener('click', () => {
+    repoFilter = button.dataset.filter;
+    repoLimit = PAGE_SIZE;
     $$('.filter').forEach(item => {
       const active = item === button;
       item.classList.toggle('active', active);
       item.setAttribute('aria-pressed', String(active));
     });
-    renderRepos(button.dataset.filter);
+    renderRepos();
   }));
+  search.addEventListener('input', () => { repoQuery = search.value; repoLimit = PAGE_SIZE; renderRepos(); });
+  more.addEventListener('click', () => { repoLimit += PAGE_SIZE; renderRepos(); });
+  renderRepos();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  try {
+    const data = [];
+    for (let page = 1; page <= 10; page++) {
+      const response = await fetch(`https://api.github.com/users/GAN-007/repos?per_page=100&sort=updated&page=${page}`, {
+        headers: { Accept: 'application/vnd.github+json' }, signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+      const batch = await response.json();
+      if (!Array.isArray(batch)) throw new Error('Invalid GitHub response.');
+      data.push(...batch.filter(isPublicRepo));
+      if (batch.length < 100) break;
+    }
+    repoData = [...new Map(data.map(repo => [repo.name, repo])).values()];
+    repoSource = 'live GitHub';
+  } catch {
+    repoSource = 'cached selection; live GitHub unavailable';
+  } finally {
+    clearTimeout(timeout);
+    // Preserve filter, query and current expansion even if the network answers later.
+    renderRepos();
+  }
 }
 
 function initContactForm() {
   const form = $("#contactForm");
   const status = $("#formStatus");
+  if (!form || !status) return;
   form.addEventListener("submit", event => {
     if (!form.checkValidity()) {
       event.preventDefault();
@@ -230,7 +259,11 @@ function initContactForm() {
     const submit = $("button[type=\"submit\"]", form);
     submit.disabled = true;
     submit.textContent = "Sending…";
-    status.textContent = "Securely submitting your message…";
+    status.textContent = "Opening the submission service…";
+  });
+  addEventListener('pageshow', () => {
+    const submit = $('button[type="submit"]', form);
+    if (submit) { submit.disabled = false; submit.textContent = 'Send Message ↗'; }
   });
 }
 
@@ -257,6 +290,7 @@ function initAssistant() {
   const form = $('#assistantForm');
   const input = $('#assistantInput');
   const messages = $('#assistantMessages');
+  if (![panel,toggle,close,form,input,messages].every(Boolean)) return;
   const setOpen = open => {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
@@ -285,27 +319,27 @@ function initAssistant() {
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   close.addEventListener('click', () => setOpen(false));
   form.addEventListener('submit', event => { event.preventDefault(); void ask(input.value); });
-  $('.assistant-prompts button').forEach(button => button.addEventListener('click', () => { void ask(button.dataset.question); }));
+  $$('.assistant-prompts button').forEach(button => button.addEventListener('click', () => { void ask(button.dataset.question); }));
   addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+  document.documentElement.classList.add('assistant-ready');
 }
 
 function initServiceWorker() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}), { once: true });
+    const register = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (document.readyState === 'complete') register();
+    else addEventListener('load', register, { once: true });
   }
 }
 
 function init() {
-  $('#year').textContent = String(new Date().getFullYear());
-  initNavigation();
-  initReveals();
-  initCounters();
-  initTypewriter();
-  renderFeatured();
-  loadRepos();
-  initContactForm();
-  initAssistant();
-  initServiceWorker();
+  const year = $('#year');
+  if (year) year.textContent = String(new Date().getFullYear());
+  // An optional enhancement failure must not disable another feature.
+  for (const feature of [initNavigation, initReveals, initCounters, initTypewriter, loadRepos, initContactForm, initAssistant, initServiceWorker]) {
+    try { Promise.resolve(feature()).catch(error => console.warn('Portfolio enhancement unavailable:', feature.name, error)); }
+    catch (error) { console.warn('Portfolio enhancement unavailable:', feature.name, error); }
+  }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

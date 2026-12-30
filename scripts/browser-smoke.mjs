@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(process.env.PORTFOLIO_TEST_ROOT || '.');
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let file = resolve(root, '.' + pathname);
+    if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+    if ((await stat(file)).isDirectory()) file = resolve(file,'index.html');
+    const data = await readFile(file);
+    res.writeHead(200, { 'Content-Type': mime[extname(file)] || 'application/octet-stream', 'Content-Length': data.length, 'Cache-Control': 'no-store' }).end(data);
+  } catch { res.writeHead(404).end('Not found'); }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = process.env.PORTFOLIO_TEST_URL || `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined, headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+let assertions = 0;
+const check = (value, msg) => { assert.ok(value, msg); assertions++; };
+const publicRepo = i => ({ name:`repo-${i}`, description: i % 2 ? 'Python data' : 'React system', html_url:`https://github.com/GAN-007/repo-${i}`, language:i%2?'Python':'TypeScript', fork:i%3===0, private:false, visibility:'public' });
+const fakeRepos = Array.from({length:25},(_,i)=>publicRepo(i));
+fakeRepos.push({...publicRepo(999), private:true, visibility:'private'},{...publicRepo(998),html_url:'https://bad.example/repo-998'});
+async function contextWith(opts={}, mode='success') {
+  const context = await browser.newContext({ serviceWorkers:'block', ...opts });
+  await context.route('https://gc.zgo.at/**',r=>r.fulfill({status:200,contentType:'text/javascript',body:''}));
+  await context.route('https://api.github.com/**',async r=>{
+    if(mode==='offline') return r.abort();
+    if(mode==='delay') await new Promise(resolve=>setTimeout(resolve,1100));
+    return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fakeRepos)});
+  });
+  return context;
+}
+async function assertAnchor(page, link, id) {
+  await link.click();
+  await page.waitForFunction(id => location.hash === '#'+id,id);
+  await page.waitForFunction(id=> {const r=document.getElementById(id).getBoundingClientRect();return r.top<innerHeight&&r.bottom>70;},id);
+  check(await page.locator('#'+id).isVisible(), id+' target not visible');
+}
+try {
+  for (const [width,height,deviceScaleFactor] of [[1440,900,1],[1024,768,1],[768,1024,2],[390,844,3],[320,640,2]]) {
+    const context = await contextWith({viewport:{width,height},deviceScaleFactor,reducedMotion:'reduce'});
+    const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(origin+'/index.html');
+    await page.locator('#repoStatus').getByText(/live GitHub/).waitFor();
+    const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+2).map(e=>[e.tagName,e.className?.toString().slice(0,60),Math.round(e.getBoundingClientRect().right)]).slice(0,15)})); check(overflow.scroll<=width+1,'horizontal overflow '+JSON.stringify(overflow));
+    check(await page.locator('.portrait img').evaluate(img=>img.complete&&img.naturalWidth>0),'portrait not loaded '+width);
+    await assertAnchor(page,page.getByRole('link',{name:/View My Work/}),'projects');
+    check(await page.locator('#featured article').count()>=6,'featured projects absent');
+    check(await page.locator('#repos article').count()===18,'first page not limited');
+    await page.locator('#repoMore').click();
+    check(await page.locator('#repos article').count()===25,'show more or public filter failed');
+    await page.getByRole('button',{name:'Forks',exact:true}).click();
+    check(await page.locator('#repos article .tag').allTextContents().then(a=>a.length===9&&a.every(x=>x==='Fork')),'fork filter failed');
+    await page.getByRole('button',{name:'Originals',exact:true}).click();
+    check(await page.locator('#repos article .tag').allTextContents().then(a=>a.length===16&&a.every(x=>x==='Original')),'original filter failed');
+    await page.locator('#repoSearch').fill('no-such-repository');
+    check(await page.getByText('No repositories match this search or filter.').isVisible(),'empty state failed');
+    await page.locator('#repoSearch').fill('Python');
+    check(await page.locator('#repos article').count()>0,'search failed');
+    if(width<=1000){
+      await page.locator('#menu').click(); check(await page.locator('#mobile').isVisible(),'mobile menu failed');
+      await assertAnchor(page,page.locator('#mobile a[href="#experience"]'),'experience');
+      check(await page.locator('#menu').getAttribute('aria-expanded')==='false','mobile menu did not close');
+    }else await assertAnchor(page,page.locator('.nav nav a[href="#experience"]'),'experience');
+    const detail=page.locator('.timeline details').first(); const wasOpen=await detail.evaluate(el=>el.open); await detail.locator('summary').click();
+    check(await detail.evaluate(el=>el.open)!==wasOpen,'experience detail did not toggle');
+    await page.locator('#assistantToggle').click();
+    check(await page.locator('#assistantPanel').isVisible(),'assistant toggle failed');
+    await page.getByRole('button',{name:'Core skills',exact:true}).click();
+    await page.locator('#assistantMessages .msg.bot').last().getByText(/Python/).waitFor();
+    await page.locator('#assistantInput').fill('How do I download the CV?');
+    await page.getByRole('button',{name:'Send question'}).click();
+    await page.locator('#assistantMessages .msg.bot').last().getByText(/Download CV/).waitFor();
+    await page.keyboard.press('Escape');check(!await page.locator('#assistantPanel').isVisible(),'assistant escape failed');
+    check(errors.length===0,'JavaScript exceptions '+errors.join(';'));
+    console.log(`PASS responsive navigation, repo controls, accordion, assistant at ${width}×${height}`);
+    await context.close();
+  }
+  // Initial cache available while network waits, selected filter survives refresh.
+  const slow=await contextWith({},'delay'); const p=await slow.newPage();await p.goto(origin+'/');
+  await p.getByRole('button',{name:'Forks',exact:true}).click();
+  await p.locator('#repoStatus').getByText(/live GitHub/).waitFor();
+  check(await p.locator('#repos .tag').allTextContents().then(a=>a.every(x=>x==='Fork')),'network reset filter');
+  await slow.close();
+  const offline=await contextWith({},'offline'); const o=await offline.newPage();await o.goto(origin+'/');
+  await o.locator('#repoStatus').getByText(/live GitHub unavailable/).waitFor();
+  check(await o.locator('#repos article').count()===8,'cached repository fallback missing');
+  await o.getByRole('button',{name:'Forks',exact:true}).click();check(await o.locator('#repos article').count()===2,'cached fork filter broken');
+  await offline.close();
+  // Native no-JS navigation, project work, and downloadable CV.
+  const nojs=await contextWith({javaScriptEnabled:false,viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const n=await nojs.newPage();await n.goto(origin+'/index.html');
+  await assertAnchor(n,n.getByRole('link',{name:/View My Work/}),'projects');
+  check(await n.locator('#featured article').count()===6,'no-JS featured projects missing');
+  check(await n.locator('#mobile a[href="#contact"]').isVisible(),'no-JS navigation hidden');
+  await n.locator('a[href="ops-intelligence-demo.html"]').click();check(await n.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'case study navigation failed');
+  await n.getByRole('link',{name:/Back to portfolio work/}).click();check(n.url().endsWith('#projects'),'case study back link failed');
+  await nojs.close();
+  // All local pages, anchor targets, assets, CV and safe intercepted form submission.
+  const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
+  const localLinks=new Set();
+  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html']) {
+    await page.goto(origin+'/'+file);
+    for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
+      const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
+      if(link.hash&&link.pathname===new URL(page.url()).pathname)check(await page.locator('[id]').evaluateAll((els,id)=>els.some(e=>e.id===id),decodeURIComponent(link.hash.slice(1))),`broken anchor ${file}:${raw}`);
+      link.hash=''; localLinks.add(link.href);
+    }
+  }
+  for(const url of localLinks){const response=await page.request.get(url);check(response.ok(),'local link or asset failed '+url);}
+  const pdf=await page.request.get(origin+'/assets/docs/George_Alfred_Nyamema_CV.pdf');check((await pdf.body()).subarray(0,5).toString()==='%PDF-','CV PDF invalid');
+  await page.goto(origin+'/index.html');
+  // Never transmit real contact email in tests; verify browser sends expected POST to real endpoint intercepted.
+  let posted='';
+  await page.route('https://formsubmit.co/**',async route=>{posted=route.request().postData()||'';await route.fulfill({status:200,contentType:'text/html',body:'<h1>Test submission intercepted</h1>'});});
+  await page.locator('#contactForm button[type="submit"]').click();
+  check(!posted,'invalid form submitted');
+  await page.locator('#contactForm input[name="name"]').fill('Portfolio test');
+  await page.locator('#contactForm input[name="email"]').fill('test@example.com');
+  await page.locator('#contactForm textarea').fill('QA test - intercepted locally');
+  await page.locator('#contactForm button[type="submit"]').click();
+  await page.getByText('Test submission intercepted').waitFor();
+  check(posted.includes('test%40example.com')&&posted.includes('QA+test'),'form payload invalid');
+  await c.close();
+  // Live service worker must cache each exact page/module and keep working offline.
+  const swContext=await browser.newContext({serviceWorkers:'allow',reducedMotion:'reduce'});
+  await swContext.route('https://api.github.com/**',r=>r.abort());
+  await swContext.route('https://gc.zgo.at/**',r=>r.abort());
+  const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
+  await swPage.evaluate(()=>navigator.serviceWorker.ready);
+  await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v5')),'service worker cache unavailable');
+  await swPage.goto(origin+'/services.html');
+  await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
+  check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
+  await assertAnchor(swPage,swPage.getByRole('link',{name:/View My Work/}),'projects');
+  await swPage.goto(origin+'/ops-intelligence-demo.html');check(await swPage.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'offline work sample broken');
+  await swContext.close();
+  console.log(`PASS: ${assertions} assertions across browser journeys (no actual contact email sent).`);
+} finally {
+  await browser.close(); await new Promise(resolve=>server.close(resolve));
+}
