@@ -16,7 +16,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -26,6 +26,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify static portfolio
-        run: node scripts/verify.mjs
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify static portfolio and browser journeys
+        run: npm test
 

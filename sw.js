@@ -1,41 +1,43 @@
-const CACHE = 'gan-portfolio-v4';
+const CACHE = 'gan-portfolio-v5';
 const CORE = [
-  './',
-  './index.html',
-  './cv.html',
-  './thank-you.html',
-  './privacy.html',
-  './assets/css/styles.css',
-  './assets/js/app.mjs',
-  './assets/js/repo-cache.mjs',
-  './assets/images/george-nyamema-hero.webp',
-  './assets/docs/George_Alfred_Nyamema_CV.pdf',
-  './main.png',
-  './assets/images/icon-192.png',
-  './assets/images/icon-512.png',
+  './', './index.html', './cv.html', './services.html', './thank-you.html',
+  './privacy.html', './operations-diagnostic.html', './ops-intelligence-demo.html',
+  './credit-intelligence-sample.html', './assets/css/styles.css?v=5',
+  './assets/js/app.mjs?v=5', './assets/js/repo-cache.mjs?v=5',
+  './assets/js/system-one.mjs?v=5', './assets/images/george-nyamema-hero.webp?v=5', './assets/images/george-nyamema-hero-640.webp?v=5',
+  './assets/docs/George_Alfred_Nyamema_CV.pdf', './main.png',
+  './assets/images/icon-192.png', './assets/images/icon-512.png',
   './site.webmanifest'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('gan-portfolio-') && key !== CACHE).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.headers.has('range')) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      // Network first for HTML and assets so old service workers cannot pin broken JS.
+      const response = await fetch(request);
+      if (response.ok) {
+        // A cache failure must not hide a valid network response.
+        try { await cache.put(request, response.clone()); } catch {}
+      }
       return response;
-    }).catch(() => caches.match('./index.html')));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
-    return response;
-  })));
+    } catch {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      // Never substitute the homepage for a lost CV, PDF, module, or another page.
+      return new Response('This page or resource is unavailable offline.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+  })());
 });

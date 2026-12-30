@@ -1,0 +1,12 @@
+{
+  "name": "gan-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs && node scripts/browser-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
