@@ -109,9 +109,9 @@
     "domain": "FinTech · Risk modelling",
     "summary": "A controlled risk-research laboratory alongside a banking PWA foundation. Synthetic data, frozen held-out metrics and read-only evidence support review without making lending or fraud decisions.",
     "architecture": "Next.js read-only risk dashboard and static JSON; Python / scikit-learn chronological pipeline with calibrated logistic regression and histogram gradient boosting, label-maturity embargo, threshold validation and drift monitoring.",
-    "status": "local-tested",
+    "status": "ci-tested",
     "publication": "public",
-    "scope": "63,000 generated events; 36,000 evaluated partition observations. Synthetic only: no customer data, financial advice or automated decisions. Review budgets breached under shift. Hosted risk/database jobs passed; quality passed lint/type/tests/build but failed existing dependency audit. Draft PR, no bank deployment; portfolio snapshot is read-only.",
+    "scope": "63,000 generated events; 36,000 evaluated partition observations. Synthetic only: no customer data, financial advice or automated decisions. Review budgets breached under shift. Implementation merged after quality, risk, PostgreSQL and zero-vulnerability dependency audit checks passed. No live bank deployment; portfolio snapshot is read-only.",
     "metrics": [
       {
         "label": "Selected credit model",
@@ -127,7 +127,7 @@
       },
       {
         "label": "Test results",
-        "value": "25 JS · 6 Python; hosted risk/database passed"
+        "value": "25 JS · 6 Python · hosted quality, risk and PostgreSQL passed"
       }
     ],
     "links": [
@@ -141,15 +141,19 @@
       },
       {
         "label": "Model card and reproduction",
-        "href": "https://github.com/GAN-007/BANK_NOW/blob/e3fca86b1c521c59e61ff3d5e6cb75a73e13845f/risk_lab/MODEL_CARD.md"
+        "href": "https://github.com/GAN-007/BANK_NOW/blob/559f25854aabb1d9a6402a2c867bf49cb01ab8f6/risk_lab/MODEL_CARD.md"
       },
       {
         "label": "Risk lab report (JSON)",
-        "href": "https://github.com/GAN-007/BANK_NOW/blob/e3fca86b1c521c59e61ff3d5e6cb75a73e13845f/src/lib/risk-lab/report.json"
+        "href": "https://github.com/GAN-007/BANK_NOW/blob/559f25854aabb1d9a6402a2c867bf49cb01ab8f6/src/lib/risk-lab/report.json"
       },
       {
-        "label": "Implementation PR",
+        "label": "Merged implementation PR #13",
         "href": "https://github.com/GAN-007/BANK_NOW/pull/13"
+      },
+      {
+        "label": "Hosted verification",
+        "href": "https://github.com/GAN-007/BANK_NOW/actions/runs/52921763362"
       }
     ]
   },

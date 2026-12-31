@@ -201,7 +201,7 @@ try {
     await bp.goto(origin+'/flagships/fintech-risk/evaluation/');
     check(await bp.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'bank snapshot missing');
     check(await bp.getByText('SYNTHETIC BENCHMARK ONLY.').isVisible(),'bank synthetic scope missing');
-    check(await bp.getByText(/npm audit failed/).isVisible(),'bank release limitation missing');
+    check(await bp.getByText(/zero-vulnerability dependency audit/).isVisible(),'bank release limitation missing');
     check(await bp.locator('script').count()===0,'bank snapshot not static');
     check(await bp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'bank snapshot horizontal overflow '+width);
     check(bankExternal.length===0,'bank snapshot loaded external resources');
@@ -255,7 +255,7 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v10')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v11')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');

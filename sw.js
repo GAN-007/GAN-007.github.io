@@ -1,4 +1,4 @@
-const CACHE = 'gan-portfolio-v10';
+const CACHE = 'gan-portfolio-v11';
 const CORE = [
   './', './index.html', './cv.html', './services.html', './thank-you.html',
   './privacy.html', './operations-diagnostic.html', './ops-intelligence-demo.html',
