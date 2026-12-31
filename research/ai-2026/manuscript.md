@@ -19,23 +19,23 @@ The year's evidence does not establish that all organizations have adopted auton
 
 ## 2. Technical progress and the verification gap
 
-Stanford HAI's 2026 AI Index reports that performance on OSWorld, a benchmark of computer-use tasks, increased from approximately 12% to 66.3% across the period discussed in its technical chapter. It also reports that in March 2026 the leading open-versus-closed model gap on its cited comparison was approximately 3.3 percentage points [1]. These figures indicate progress on defined tasks, not universal computer-use reliability or equivalence between all open and closed models.
+Stanford HAI's 2026 AI Index reports that performance on OSWorld, a benchmark of computer-use tasks, increased from approximately 12% to 66.3% in 2025, as summarized in the 2026 Index. It also reports that in March 2026 the top closed model led the top open model by approximately 3.3% in relative Arena rating [1]. These figures indicate progress on defined tasks, not universal computer-use reliability or equivalence between all open and closed models.
 
 METR's May 2026 analysis similarly emphasizes that capabilities are jagged and depend on task type [2]. Its time horizon describes the estimated duration a task would take a human expert at a specified model success probability; the standard 50% measure is not a statement that an agent can work continuously or correctly for that interval. Real workflows contain long-tail exceptions, unstable interfaces and incomplete evidence. A benchmark score averaged across a task set cannot replace failure analysis at the level of those exceptions.
 
-OpenAI's internal study, based on work sampled from August 1 to October 18, 2026, estimates potential autonomous monitoring work at 79% and inference/serving development at 25% [3]. The substantial difference between categories is instructive, although the sample concerns the company's own research-related work, not an economy-wide job-displacement forecast. It illustrates why predictions about a single automation percentage are too coarse to guide investment.
+OpenAI's internal study, based on work sampled from August 1 to October 18, 2026, reports estimated autonomous agent success rates of 79% for monitoring training runs and 25% for writing code for inference and serving stacks [3]. The substantial difference between categories is instructive, although the sample concerns the company's own research-related work, not an economy-wide job-displacement forecast. It illustrates why predictions about a single automation percentage are too coarse to guide investment.
 
 A practical system therefore distinguishes the model's interpretation from the verified effect. Retrieval evidence, schema-constrained tool calls, access policies, idempotency keys, audit records and deterministic execution checks are engineering primitives, not optional afterthoughts. When state changes are irreversible or financially significant, the policy layer should hold or route uncertain proposals for human review. My related [Evidence-Gated Autonomy](https://gan-007.github.io/research/evidence-gated-autonomy/) and [Beyond Green Builds](https://gan-007.github.io/research/beyond-green-builds/) technical reports examine these architecture and testing questions using deliberately synthetic experiments.
 
 ## 3. Adoption is not the same thing as realized economic value
 
-An OECD survey released on December 11, covering 62 countries, reports that approximately 60–75% of adults in most OECD countries had used generative AI, while around 6% reported using it daily for work and about 20% of employed respondents reported use in core work tasks [4]. The same work discusses a potential annual multifactor productivity contribution in the range of 0.2–0.6 percentage points. That is a scenario-dependent potential contribution, not an observed global productivity gain for 2026.
+An OECD survey released on December 11, covering 62 countries, reports that approximately 60–75% of adults in most OECD countries had used generative AI, while the OECD-wide average daily work use was around 6% of adults and about 20% of employed respondents reported use in core work tasks [4]. The same work discusses a potential annual multifactor productivity contribution in the range of 0.2–0.6 percentage points. That is a scenario-dependent potential contribution, not an observed global productivity gain for 2026.
 
-OpenAI's December enterprise study reports that agentic outputs accounted for 76% of output tokens in its sample, compared with 38% six months earlier; it also reports that the usage gap between higher- and middle-intensity groups widened from 4.9 to 8.1 times [5]. These findings relate to the measured customer sample and its defined usage metric. They cannot be read as the share of global businesses that have adopted agents, or as a direct measure of profit.
+OpenAI's December enterprise study reports that agentic products accounted for 76% of output tokens in its enterprise sample by the end of November 2026, compared with 38% six months earlier; the output-token-per-active-user gap between the top and middle deciles widened from 4.9 to 8.1 times [5]. These findings relate to the measured customer sample and its defined usage metric. They cannot be read as the share of global businesses that have adopted agents, or as a direct measure of profit.
 
 ![Two independent indicators: OSWorld performance approximately 12% to 66.3%; enterprise agentic product output-token share 38% to 76%. Source [1] and [5].](cover.png)
 
-**Figure 1.** Two different lenses on 2026. The left panel records a computer-use benchmark; the right panel records an output-token mix in a company's enterprise sample. Each has a separate denominator, period and measurement purpose. They are presented together for context, not combined or treated as causal evidence.
+**Figure 1.** Two different lenses on the year-end evidence. The left panel records a 2025 computer-use benchmark comparison summarized in the 2026 AI Index; the right panel records an output-token mix in a company's enterprise sample through November 2026. Each has a separate denominator, period and measurement purpose. They are presented together for context, not combined or treated as causal evidence.
 
 The strategic question is not how many tokens a business consumes. It is whether AI improves an outcome that matters, within an acceptable cost and risk envelope. A proposed economic decomposition is:
 
@@ -82,7 +82,7 @@ The opportunity also introduces risks: unjustified ranking preferences, poorly d
 
 AI has become an infrastructure investment as well as a software market. The International Energy Agency reports that global data-center electricity consumption rose by approximately 17% in 2025. It also reports capital spending above $400 billion in 2025 for five major technology companies, with an approximately 75% increase forecast for 2026 [10]. The 2026 number is a forecast, not a final accounting of realized spending or proof that the spending is exclusively attributable to AI.
 
-The European Central Bank's November financial stability analysis points to more than $4 trillion in off-balance-sheet commitments by the second quarter of 2026 in the context of AI-related infrastructure and interconnectedness [11]. Such commitments are not equivalent to directly outstanding debt. They nevertheless highlight the importance of understanding how contractual obligations, financing arrangements, suppliers, utilities and market expectations are linked.
+The European Central Bank's November financial stability analysis estimates more than $4 trillion in off-balance-sheet commitments by major technology firms as of the second quarter of 2026 in the context of AI-related infrastructure and interconnectedness [11]. Such commitments are not equivalent to directly outstanding debt. They nevertheless highlight the importance of understanding how contractual obligations, financing arrangements, suppliers, utilities and market expectations are linked.
 
 For enterprises, infrastructure choices should follow the economics of the task rather than a presumption that every action requires the largest available model. A hybrid design might use a small local model or deterministic classifier for high-volume routing, a more capable hosted model for difficult interpretation, and conventional APIs or services for execution. Sensitive workloads may benefit from local deployment; other workloads may favor the economics and flexibility of hosted services. Security, acceptable latency, model quality, governance and total cost determine the choice.
 
@@ -130,11 +130,11 @@ The next generation of competitive systems should therefore be judged not simply
 
 [2] METR (19 May 2026). Frontier risk report; and methodology on time horizons. https://metr.org/blog/2026-05-19-frontier-risk-report/ ; https://metr.org/time-horizons/
 
-[3] OpenAI (2026). Research acceleration and the jagged frontier. https://openai.com/index/research-acceleration-jagged-frontier/
+[3] OpenAI (18 November 2026; updated 23 December 2026). Research acceleration: The jagged frontier. https://openai.com/index/research-acceleration-jagged-frontier/
 
-[4] OECD (11 December 2026). Survey and analysis of generative AI adoption and productivity. https://doi.org/10.1787/ab2795bf-en
+[4] OECD (11 December 2026). AI adoption is widespread but still shallow: Evidence from the new Global Economic Survey on AI. https://doi.org/10.1787/ab2795bf-en
 
-[5] OpenAI (15 December 2026). Enterprise AI in 2027. https://openai.com/index/enterprise-ai-in-2027/
+[5] OpenAI (15 December 2026). AI use is accelerating. So is the gap between companies. https://openai.com/index/enterprise-ai-in-2027/
 
 [6] Financial Stability Board (October 2026). Sound Practices for Responsible Adoption of Artificial Intelligence (AI): Final Report. https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/
 
@@ -146,7 +146,7 @@ The next generation of competitive systems should therefore be judged not simply
 
 [10] International Energy Agency (2026). Key Questions on Energy and AI, executive summary. https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary
 
-[11] European Central Bank (November 2026). Financial Stability Review, AI-related financial interconnectedness analysis. https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2026/html/ecb.fsrbox202611_03~4fd1449eaa.en.html
+[11] European Central Bank (November 2026). The debt financing of AI and its implications for financial stability. https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2026/html/ecb.fsrbox202611_03~4fd1449eaa.en.html
 
 [12] World Bank (6 October 2026). Economic growth in Sub-Saharan Africa gains momentum despite global uncertainty. https://www.worldbank.org/en/news/press-release/2026/10/06/economic-growth-in-sub-saharan-africa-gains-momentum-despite-global-uncertainty
 
