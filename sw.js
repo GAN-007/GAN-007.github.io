@@ -1,13 +1,13 @@
-const CACHE = 'gan-portfolio-v8';
+const CACHE = 'gan-portfolio-v9';
 const CORE = [
   './', './index.html', './cv.html', './services.html', './thank-you.html',
   './privacy.html', './operations-diagnostic.html', './ops-intelligence-demo.html',
-  './credit-intelligence-sample.html', './assets/css/styles.css?v=5',
+  './credit-intelligence-sample.html', './assets/css/styles.css?v=5', './assets/css/styles.css?v=6',
   './assets/js/app.mjs?v=5', './assets/js/repo-cache.mjs?v=5',
   './assets/js/system-one.mjs?v=5', './assets/images/george-nyamema-hero.webp?v=5', './assets/images/george-nyamema-hero-640.webp?v=5',
   './assets/docs/George_Alfred_Nyamema_CV.pdf', './main.png',
   './assets/images/icon-192.png', './assets/images/icon-512.png',
-  './site.webmanifest', './research/', './research/research.css', './research/evidence-gated-autonomy/', './research/beyond-green-builds/', './research/web-navigation/', './research/trustworthy-business-intelligence/', './research/computing-history/', './research/defensive-ai-cybersecurity/', './research/inventory-finance/', './research/ai-financial-market-analysis/'
+  './site.webmanifest', './flagships/document-intelligence/evaluation/', './flagships/fintech-risk/evaluation/', './flagships/tokenforge/evaluation/', './flagships/tokenforge/evaluation/tokenforge-reproducibility.zip', './research/', './research/research.css', './research/evidence-gated-autonomy/', './research/beyond-green-builds/', './research/web-navigation/', './research/trustworthy-business-intelligence/', './research/computing-history/', './research/defensive-ai-cybersecurity/', './research/inventory-finance/', './research/ai-financial-market-analysis/'
 ];
 
 self.addEventListener('install', event => {
