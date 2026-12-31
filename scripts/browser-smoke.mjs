@@ -167,6 +167,18 @@ try {
   // The public evaluation explorer is a read-only snapshot, not a hosted RAG backend.
   for (const width of [1440,390,320]) {
     const ec=await contextWith({viewport:{width,height:900},reducedMotion:'reduce'});
+    const op=await ec.newPage();
+    const openforgeExternal=[];
+    op.on('request',request=>{if(!request.url().startsWith('data:')&&new URL(request.url()).origin!==origin)openforgeExternal.push(request.url())});
+    await op.goto(origin+'/flagships/openforge/evaluation/');
+    check(await op.getByRole('heading',{name:/OpenForge/}).first().isVisible(),'OpenForge paired benchmark missing');
+    check(await op.getByText(/100 identical cases per model, 200 genuine local model executions/).isVisible(),'paired case coverage missing');
+    check(await op.locator('a[href="paired.json"][download]').count()===1,'OpenForge paired JSON download missing');
+    check(await op.locator('script,form,iframe,object,embed').count()===0,'OpenForge snapshot not static');
+    check(await op.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'OpenForge benchmark horizontal overflow '+width);
+    check(openforgeExternal.length===0,'OpenForge snapshot loaded external resources');
+    await op.getByRole('link',{name:/Back to flagship evidence/}).click();
+    check(op.url().endsWith('#flagship-openforge'),'OpenForge snapshot back navigation failed');
     const ep=await ec.newPage();
     const externalRequests=[];
     ep.on('request',request=>{if(new URL(request.url()).origin!==origin)externalRequests.push(request.url())});
@@ -213,7 +225,7 @@ try {
   // All local pages, anchor targets, assets, CV and safe intercepted form submission.
   const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
   const localLinks=new Set();
-  for (const file of ['index.html','flagships/document-intelligence/evaluation/','flagships/fintech-risk/evaluation/','flagships/tokenforge/evaluation/','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
+  for (const file of ['index.html','flagships/openforge/evaluation/','flagships/document-intelligence/evaluation/','flagships/fintech-risk/evaluation/','flagships/tokenforge/evaluation/','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
     await page.goto(origin+'/'+file);
     for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
       const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
@@ -243,12 +255,13 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v9')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v10')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
   await assertAnchor(swPage,swPage.getByRole('link',{name:/View My Work/}),'projects');
   check(await swPage.locator('#flagships .flagship-card').count()===4,'offline flagship evidence missing');
+  await swPage.goto(origin+'/flagships/openforge/evaluation/');check(await swPage.getByRole('heading',{name:/OpenForge/}).first().isVisible(),'offline OpenForge paired benchmark broken');
   await swPage.goto(origin+'/flagships/document-intelligence/evaluation/');check(await swPage.locator('#rows article').count()===200,'offline evaluation explorer broken');
   await swPage.goto(origin+'/flagships/fintech-risk/evaluation/');check(await swPage.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'offline bank snapshot broken');
   await swPage.goto(origin+'/flagships/tokenforge/evaluation/');check(await swPage.getByRole('heading',{name:'TokenForge Lab',exact:true}).isVisible(),'offline TokenForge benchmark broken');

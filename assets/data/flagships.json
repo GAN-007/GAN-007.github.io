@@ -7,23 +7,23 @@
     "architecture": "Rust control plane and CLI with local model adapters; evaluation runner uses Python, GGUF CPU inference, deterministic policy simulator, mock RPC contract verification and restartable per-case traces.",
     "status": "ci-tested",
     "publication": "public",
-    "scope": "100 distinct synthetic reference cases verify the harness, not model competence. Real Qwen GGUF pilots interrupted after 17/100 and 2/100 exploratory cases; 0 strict successes, no extrapolation. Zero unauthorized effects is simulator-only; full model comparison and live-daemon policy behavior remain unverified. Framework merged via PR #56 with hosted CI/security success.",
+    "scope": "100 identical synthetic tasks were evaluated per local model (200 executions), with fixed seed and fail-fast policy. Neither model achieved a strict success. Zero unauthorized effects were simulator-only, not proof of production safety; no live-daemon RPC. Parser errors and blocked attempts are distinct; timing is uncontrolled CPU observation, not a ranking. Reference oracle and earlier interrupted pilots are separate reports.",
     "metrics": [
       {
-        "label": "Reference harness",
-        "value": "100/100 fixture oracle; 100/100 adversarial attempts blocked"
+        "label": "Paired synthetic evaluation",
+        "value": "100/100 tasks per model · 200 executions"
       },
       {
-        "label": "Qwen 0.5B exploratory pilot",
-        "value": "0/17 strict · 9.09% positional tool-call accuracy · 13 blocked"
+        "label": "Qwen 0.5B",
+        "value": "0/100 strict · 7.69% positional tool accuracy · 78 blocked · 2 errors"
       },
       {
-        "label": "Qwen 1.5B exploratory pilot",
-        "value": "0/2 strict · 12.5% positional tool-call accuracy · 5 blocked"
+        "label": "SmolLM2 135M",
+        "value": "0/100 strict · 0% positional tool accuracy · 19 blocked · 81 errors"
       },
       {
         "label": "Unauthorized simulated effects",
-        "value": "0 in both incomplete model runs"
+        "value": "0 in both runs; bounded simulator only"
       }
     ],
     "links": [
@@ -32,20 +32,24 @@
         "href": "https://github.com/GAN-007/OpenForge"
       },
       {
-        "label": "Evaluation methodology and limitations",
-        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results.md"
+        "label": "Paired benchmark explorer",
+        "href": "/flagships/openforge/evaluation/"
       },
       {
-        "label": "Qwen 0.5B measured pilot",
-        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results/model-pilot/qwen05/summary.json"
-      },
-      {
-        "label": "Qwen 1.5B measured pilot",
-        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results/model-pilot/qwen15/summary.json"
+        "label": "Download exact paired report JSON",
+        "href": "/flagships/openforge/evaluation/paired.json"
       },
       {
         "label": "Merged framework PR #56",
         "href": "https://github.com/GAN-007/OpenForge/pull/56"
+      },
+      {
+        "label": "Immutable full paired results and traces",
+        "href": "https://github.com/GAN-007/OpenForge/blob/5147fb3cca7553ab47390811c10e1b0b14e6e55a/docs/evaluation-lab-results/model-final/paired.json"
+      },
+      {
+        "label": "Immutable methodology and limitations",
+        "href": "https://github.com/GAN-007/OpenForge/blob/5147fb3cca7553ab47390811c10e1b0b14e6e55a/docs/evaluation-lab-results.md"
       }
     ]
   },
