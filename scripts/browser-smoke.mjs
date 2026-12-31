@@ -5,7 +5,7 @@ import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = resolve(process.env.PORTFOLIO_TEST_ROOT || '.');
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.pdf': 'application/pdf', '.zip': 'application/zip', '.md': 'text/markdown; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -100,10 +100,40 @@ try {
   await n.locator('a[href="ops-intelligence-demo.html"]').click();check(await n.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'case study navigation failed');
   await n.getByRole('link',{name:/Back to portfolio work/}).click();check(n.url().endsWith('#projects'),'case study back link failed');
   await nojs.close();
+  // Verify scholarly reading and download journeys at desktop and mobile widths, even without JS.
+  for (const width of [1440, 390, 320]) {
+    const ctx = await contextWith({javaScriptEnabled:false, viewport:{width,height:900}});
+    const r = await ctx.newPage(); await r.goto(origin+'/index.html');
+    await r.getByRole('link',{name:/Explore research reports/}).click();
+    check(r.url().endsWith('/research/'),'research index navigation failed');
+    check(await r.getByRole('heading',{level:1,name:'Research & technical reports'}).isVisible(),'research index heading absent');
+    check(await r.locator('.report-card').count()===2,'research index does not contain two reports');
+    for (const slug of ['evidence-gated-autonomy','beyond-green-builds']) {
+      await r.locator('.report-card h2 a[href="/research/'+slug+'/"]').click();
+      check(r.url().endsWith('/research/'+slug+'/'),'canonical research page navigation failed');
+      const title=await r.locator('h1').innerText();
+      check(await r.locator('meta[name=citation_title]').getAttribute('content')===title,'citation title mismatches article');
+      check(await r.locator('meta[name=citation_author]').getAttribute('content')==='George Alfred Nyamema','citation author absent');
+      check(await r.locator('meta[name=citation_publication_date]').getAttribute('content')==='2026/12/31','citation date absent');
+      check(await r.locator('link[rel=canonical]').getAttribute('href')==='https://gan-007.github.io/research/'+slug+'/','canonical URL wrong');
+      check(await r.locator('meta[name=citation_pdf_url]').getAttribute('content')==='https://gan-007.github.io/research/'+slug+'/report.pdf','citation PDF URL wrong');
+      check(await r.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'abstract inaccessible');
+      check(await r.getByText('Not peer-reviewed',{exact:false}).first().isVisible(),'publication status absent');
+      check(await r.locator('.byline img').evaluate(i=>i.complete&&i.naturalWidth>0),'author photo unavailable');
+      check(await r.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'research horizontal overflow '+width);
+      const pdf = await r.request.get(origin+'/research/'+slug+'/report.pdf');
+      check(pdf.ok()&&(await pdf.body()).subarray(0,5).toString()==='%PDF-','research PDF invalid');
+      const zip = await r.request.get(origin+'/research/'+slug+'/reproducibility.zip');
+      check(zip.ok()&&(await zip.body()).subarray(0,2).toString()==='PK','reproducibility ZIP invalid');
+      check(await r.locator('.prose').getByText(/AI assistance|AI-assisted|AI drafting assistance/).count()>0,'AI disclosure absent');
+      await r.getByRole('link',{name:/All research reports/}).click();
+    }
+    await ctx.close();
+  }
   // All local pages, anchor targets, assets, CV and safe intercepted form submission.
   const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
   const localLinks=new Set();
-  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html']) {
+  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/']) {
     await page.goto(origin+'/'+file);
     for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
       const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
@@ -133,11 +163,13 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v5')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v6')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
   await assertAnchor(swPage,swPage.getByRole('link',{name:/View My Work/}),'projects');
+  await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
+  await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
   await swPage.goto(origin+'/ops-intelligence-demo.html');check(await swPage.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'offline work sample broken');
   await swContext.close();
   console.log(`PASS: ${assertions} assertions across browser journeys (no actual contact email sent).`);
