@@ -32,6 +32,19 @@ ORIGINALS = {
     "ai-financial-market-analysis": ("2023-04-29", "29 April 2023", "https://www.linkedin.com/pulse/ai-technical-analysis-markets-george-nyamema/", "2.0"),
     "inventory-finance": ("2026-11-24", "24 November 2026", "https://www.linkedin.com/feed/update/urn:li:activity:7530989084710694912/", "1.0"),
 }
+# Exact record-level archive identifiers. Each was resolved to the matching public
+# report and the Zenodo file MD5 verified against the portfolio PDF on 2026-12-31.
+# AI 2026 is published here but is not part of this archival release.
+ZENODO_DOIS = {
+    "evidence-gated-autonomy": "10.5281/zenodo.25836972",
+    "beyond-green-builds": "10.5281/zenodo.25837005",
+    "web-navigation": "10.5281/zenodo.25837041",
+    "trustworthy-business-intelligence": "10.5281/zenodo.25837057",
+    "computing-history": "10.5281/zenodo.25837072",
+    "defensive-ai-cybersecurity": "10.5281/zenodo.25837076",
+    "ai-financial-market-analysis": "10.5281/zenodo.25837097",
+    "inventory-finance": "10.5281/zenodo.25837105",
+}
 PHOTO = "/assets/images/george-nyamema-hero-640.webp"
 
 def esc(val): return html.escape(val, quote=True)
@@ -104,15 +117,20 @@ for slug, short, theme in REPORTS:
     card_date=(f'<time datetime="{original[0]}">{original[1]}</time> · LinkedIn' if original else f'<time datetime="{DATE}">31 December 2026</time> · v{version}')
     path=f"/research/{slug}/"
     pdf_url=BASE+path+"report.pdf"
+    doi=ZENODO_DOIS.get(slug)
+    doi_url=f"https://doi.org/{doi}" if doi else None
+    doi_link=(f'<a class="button secondary archive-doi" href="{doi_url}" aria-label="Cite this report on Zenodo">Cite this report (DOI)</a>' if doi else "")
     metadata="\n".join(f'<meta name="{name}" content="{esc(value)}">' for name,value in [
         ("citation_title",title),("citation_author",AUTHOR),("citation_publication_date","2026/12/31"),
         ("citation_pdf_url",pdf_url),
+        *([("citation_doi",doi)] if doi else []),
     ])
     jsonld=json.dumps({"@context":"https://schema.org","@type":"ScholarlyArticle","name":title,"headline":title,
         "author":{"@type":"Person","name":AUTHOR,"url":BASE+"/","image":BASE+PHOTO},
         "datePublished":DATE,"dateModified":DATE,"description":abstract,"url":BASE+path,
         "mainEntityOfPage":BASE+path,"encoding":{"@type":"MediaObject","contentUrl":pdf_url,"encodingFormat":"application/pdf"},
-        "isAccessibleForFree":True,"image":BASE+(path+"cover.jpg" if slug=="ai-2026" else PHOTO)},ensure_ascii=False).replace("</","<\\/")
+        "isAccessibleForFree":True,"image":BASE+(path+"cover.jpg" if slug=="ai-2026" else PHOTO),
+        **({"identifier":{"@type":"PropertyValue","propertyID":"DOI","value":doi},"sameAs":doi_url} if doi else {})},ensure_ascii=False).replace("</","<\\/")
     share_link=(f'<a class="button secondary" href="https://www.linkedin.com/sharing/share-offsite/?url={quote(BASE+path, safe="")}">Share on LinkedIn</a>' if slug=="ai-2026" else "")
     fragment=subprocess.run(["pandoc","--from=markdown+autolink_bare_uris","--to=html5","--wrap=none"],input=body,text=True,check=True,capture_output=True).stdout
     fragment=re.sub(r"(<table(?:\s+[^>]*)?>)", r'<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0">\1',fragment).replace("</table>","</table></div>")
@@ -131,10 +149,10 @@ for slug, short, theme in REPORTS:
 <div class="actions"><a class="button" href="report.pdf" type="application/pdf">Read or download PDF</a>{zip_bottom}<a href="manuscript.md">Markdown source</a></div></section>
 <p><a href="/research/">← All research reports</a></p></article></main>'''
     # Place download links immediately after the author line for readers and crawlers while keeping abstract visible next.
-    content=content.replace('</header>\n<div class="prose">',f'<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a>{zip_top}{share_link}</div></header>\n<div class="prose">',1)
+    content=content.replace('</header>\n<div class="prose">',f'<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a>{zip_top}{doi_link}{share_link}</div></header>\n<div class="prose">',1)
     (directory/"index.html").write_text(shell(title,abstract,path,content,metadata,f'<script type="application/ld+json">{jsonld}</script>'),encoding="utf-8")
     teaser=abstract.split(". ")[0]+"."
-    cards.append(f'''<article class="report-card"><p class="kicker">{esc(theme)}</p><h2><a href="{path}">{esc(title)}</a></h2><p class="meta">{AUTHOR} · {card_date}</p><p>{esc(teaser)}</p><div class="actions"><a class="button" href="{path}">Read report <span aria-hidden="true">→</span></a><a class="button secondary" href="{path}report.pdf">PDF</a>{zip_card}</div></article>''')
+    cards.append(f'''<article class="report-card"><p class="kicker">{esc(theme)}</p><h2><a href="{path}">{esc(title)}</a></h2><p class="meta">{AUTHOR} · {card_date}</p><p>{esc(teaser)}</p><div class="actions"><a class="button" href="{path}">Read report <span aria-hidden="true">→</span></a><a class="button secondary" href="{path}report.pdf">PDF</a>{zip_card}{doi_link}</div></article>''')
 
 description="Independent technical research by George Alfred Nyamema on reliable AI systems, software assurance, web architecture, computing history, business intelligence and responsible financial systems."
 content=f'''<main id="main" class="shell"><header class="research-hero"><p class="kicker">ENGINEERING · AI · REPRODUCIBLE SYSTEMS</p><h1>Research &amp; technical reports</h1><p class="lead">{description}</p><div class="byline"><img src="{PHOTO}" width="80" height="80" alt="Portrait of George Alfred Nyamema"><div><strong>{AUTHOR}</strong><p>Independent researcher · Engineering, Data &amp; AI</p></div></div><p class="note">These are self-published independent technical reports, not peer-reviewed papers or institutional dissertations. Each article describes its evidence, methodology and limitations.</p></header><section aria-label="Published reports" class="report-grid">{''.join(cards)}</section></main>'''
