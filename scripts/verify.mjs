@@ -21,7 +21,8 @@ const requiredFiles = [
   'privacy.html',
   'research/index.html',
   'research/research.css',
-  ...['evidence-gated-autonomy','beyond-green-builds'].flatMap(slug => ['index.html','report.pdf','manuscript.md','reproducibility.zip'].map(file=>`research/${slug}/${file}`)),
+  ...['evidence-gated-autonomy', 'beyond-green-builds', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis'].flatMap(slug => ['index.html','report.pdf','manuscript.md'].map(file=>`research/${slug}/${file}`)),
+  ...['evidence-gated-autonomy','beyond-green-builds','ai-financial-market-analysis'].map(slug=>`research/${slug}/reproducibility.zip`),
 ];
 
 for (const file of requiredFiles) await access(file, constants.R_OK);

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020a18">
+<meta name="robots" content="index, follow">
+<meta name="author" content="George Alfred Nyamema">
+<title>Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support</title>
+<meta name="description" content="Artificial intelligence can support the interpretation of market data, technical indicators and financial news, but apparent predictive success can arise from data leakage, retrospective feature construction, repeated model selection or the omission of execution costs. This expanded edition builds on the author&#x27;s 2023 discussion of historical price and volume, moving averages, relative strength, support vector machines, language-model sentiment analysis and backtesting. It develops a literature-informed evaluation protocol that separates forecasting from economic simulation and from authorized decisions. The protocol requires point-in-time data, chronologically controlled evaluation, interpretable baselines, uncertainty-aware forecasting, source-grounded text classification, explicit transaction-cost assumptions and auditable human oversight. A small reproducible synthetic experiment illustrates temporal integrity: an event-timestamp-only comparator admits eight of nine deliberately invalid metadata fixtures, whereas an explicit temporal-contract gate rejects all nine and accepts the three valid fixtures. Neither method examines real market prices or predicts returns. The principal contribution is a research framework for evaluating whether an AI-based market-analysis system is sufficiently transparent and empirically grounded to inform a human analyst, rather than a claim that any indicator, language model or algorithm reliably generates investment profit.">
+<link rel="canonical" href="https://gan-007.github.io/research/ai-financial-market-analysis/">
+<link rel="icon" href="/main.png" type="image/png">
+<meta property="og:title" content="Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support">
+<meta property="og:description" content="Artificial intelligence can support the interpretation of market data, technical indicators and financial news, but apparent predictive success can arise from data leakage, retrospective feature construction, repeated model selection or the omission of execution costs. This expanded edition builds on the author&#x27;s 2023 discussion of historical price and volume, moving averages, relative strength, support vector machines, language-model sentiment analysis and backtesting. It develops a literature-informed evaluation protocol that separates forecasting from economic simulation and from authorized decisions. The protocol requires point-in-time data, chronologically controlled evaluation, interpretable baselines, uncertainty-aware forecasting, source-grounded text classification, explicit transaction-cost assumptions and auditable human oversight. A small reproducible synthetic experiment illustrates temporal integrity: an event-timestamp-only comparator admits eight of nine deliberately invalid metadata fixtures, whereas an explicit temporal-contract gate rejects all nine and accepts the three valid fixtures. Neither method examines real market prices or predicts returns. The principal contribution is a research framework for evaluating whether an AI-based market-analysis system is sufficiently transparent and empirically grounded to inform a human analyst, rather than a claim that any indicator, language model or algorithm reliably generates investment profit.">
+<meta property="og:url" content="https://gan-007.github.io/research/ai-financial-market-analysis/">
+<meta property="og:image" content="https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp">
+<meta property="og:type" content="article">
+<meta name="citation_title" content="Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support">
+<meta name="citation_author" content="George Alfred Nyamema">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://gan-007.github.io/research/ai-financial-market-analysis/report.pdf">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support", "headline": "Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support", "author": {"@type": "Person", "name": "George Alfred Nyamema", "url": "https://gan-007.github.io/", "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}, "datePublished": "2026-12-31", "dateModified": "2026-12-31", "description": "Artificial intelligence can support the interpretation of market data, technical indicators and financial news, but apparent predictive success can arise from data leakage, retrospective feature construction, repeated model selection or the omission of execution costs. This expanded edition builds on the author's 2023 discussion of historical price and volume, moving averages, relative strength, support vector machines, language-model sentiment analysis and backtesting. It develops a literature-informed evaluation protocol that separates forecasting from economic simulation and from authorized decisions. The protocol requires point-in-time data, chronologically controlled evaluation, interpretable baselines, uncertainty-aware forecasting, source-grounded text classification, explicit transaction-cost assumptions and auditable human oversight. A small reproducible synthetic experiment illustrates temporal integrity: an event-timestamp-only comparator admits eight of nine deliberately invalid metadata fixtures, whereas an explicit temporal-contract gate rejects all nine and accepts the three valid fixtures. Neither method examines real market prices or predicts returns. The principal contribution is a research framework for evaluating whether an AI-based market-analysis system is sufficiently transparent and empirically grounded to inform a human analyst, rather than a claim that any indicator, language model or algorithm reliably generates investment profit.", "url": "https://gan-007.github.io/research/ai-financial-market-analysis/", "mainEntityOfPage": "https://gan-007.github.io/research/ai-financial-market-analysis/", "encoding": {"@type": "MediaObject", "contentUrl": "https://gan-007.github.io/research/ai-financial-market-analysis/report.pdf", "encodingFormat": "application/pdf"}, "isAccessibleForFree": true, "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}</script>
+<link rel="stylesheet" href="/research/research.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell nav">
+<a href="/" class="brand">GN <span>George Nyamema</span></a>
+<nav aria-label="Primary navigation"><a href="/">Portfolio</a><a href="/research/" >Research</a></nav>
+</div></header>
+<main id="main" class="shell article-shell"><article>
+<p class="breadcrumb"><a href="/research/">Research</a> / Technical report</p>
+<header class="article-header">
+<p class="kicker">Financial analysis · Temporal validation</p>
+<h1>Evaluating AI for Financial Market Analysis: Temporal Validation, Sentiment and Robust Decision Support</h1>
+<div class="byline"><img src="/assets/images/george-nyamema-hero-640.webp" width="80" height="80" alt="Portrait of George Alfred Nyamema"><div><strong>George Alfred Nyamema</strong><p class="original-publication">Original LinkedIn publication: <time datetime="2023-04-29">29 April 2023</time> · <a href="https://www.linkedin.com/pulse/ai-technical-analysis-markets-george-nyamema/">Original article ↗</a></p><p>Expanded research edition: <time datetime="2026-12-31">31 December 2026</time> · Version 2.0</p><p>Independent technical report · Not peer-reviewed</p></div></div>
+<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a><a class="button secondary" href="reproducibility.zip" download>Reproducibility ZIP</a></div></header>
+<div class="prose">
+<h2 id="abstract">Abstract</h2>
+<p>Artificial intelligence can support the interpretation of market data, technical indicators and financial news, but apparent predictive success can arise from data leakage, retrospective feature construction, repeated model selection or the omission of execution costs. This expanded edition builds on the author’s 2023 discussion of historical price and volume, moving averages, relative strength, support vector machines, language-model sentiment analysis and backtesting. It develops a literature-informed evaluation protocol that separates forecasting from economic simulation and from authorized decisions. The protocol requires point-in-time data, chronologically controlled evaluation, interpretable baselines, uncertainty-aware forecasting, source-grounded text classification, explicit transaction-cost assumptions and auditable human oversight. A small reproducible synthetic experiment illustrates temporal integrity: an event-timestamp-only comparator admits eight of nine deliberately invalid metadata fixtures, whereas an explicit temporal-contract gate rejects all nine and accepts the three valid fixtures. Neither method examines real market prices or predicts returns. The principal contribution is a research framework for evaluating whether an AI-based market-analysis system is sufficiently transparent and empirically grounded to inform a human analyst, rather than a claim that any indicator, language model or algorithm reliably generates investment profit.</p>
+<p><strong>Keywords:</strong> artificial intelligence; financial time series; technical analysis; forecasting; sentiment analysis; point-in-time data; data leakage; backtesting; model uncertainty; decision support.</p>
+<h2 id="introduction-and-scope">1. Introduction and scope</h2>
+<p>The original 2023 article outlined a workflow in which historical financial data could be gathered, cleaned and transformed into indicators before a machine learning model assessed potential market movements. It also suggested incorporating textual sentiment through a language model and evaluating a proposed model historically. Those ideas remain a useful starting point: financial analytics involves heterogeneous information, uncertain outcomes and decisions made under constraints. Their implementation, however, requires a more rigorous standard than the mere appearance of plausible patterns.</p>
+<p>A technical indicator summarizes previously observed data. A supervised model learns statistical relationships within a selected sample. A sentiment system converts text into structured representations. None independently establishes a causal mechanism or a dependable financial advantage. Integrating the components may improve an analyst’s ability to organize evidence, but it may also compound their errors. In particular, sophisticated models can capture patterns made available by a flawed evaluation procedure, rather than patterns genuinely observable at the intended decision time.</p>
+<p>This technical report expands the original article as a methodological review. It separates three questions:</p>
+<ol type="1">
+<li>Can forecasts be evaluated using only information genuinely available before the decision?</li>
+<li>Does a proposed model improve over simple alternatives on held-out chronological data, under prespecified criteria and with quantified uncertainty?</li>
+<li>Would a hypothetical downstream decision process remain defensible after allowing for operational uncertainty, execution costs and governance requirements?</li>
+</ol>
+<p>A positive answer to one question does not establish the others. The report does not recommend securities, entry prices, investment strategies, portfolio allocations or transactions. It does not present a real-market backtest or an empirically validated investment system. Its narrower goal is to define how such claims ought to be tested.</p>
+<h2 id="literature-foundations">2. Literature foundations</h2>
+<h3 id="time-series-evaluation-and-data-snooping">2.1 Time-series evaluation and data snooping</h3>
+<p>Bergmeir, Hyndman and Koo [2] examine the validity of ordinary cross-validation for autoregressive forecasting under particular assumptions about model errors. Their results clarify that the appropriateness of resampling depends on the structure of the process rather than a blanket rule about the number of folds. Financial forecasting with potentially revised data, cross-sectional dependence and changing conditions requires particular care. The protocol developed here uses chronological evaluation so that the information boundary resembles actual deployment.</p>
+<p>Lo and MacKinlay [3] demonstrate that selecting portfolio characteristics from observed data can materially bias statistical tests. This is a warning against experimenting with many indicators, horizons, filters and specifications before disclosing only the most favorable result. Bailey et al. [4] propose a probability-of-backtest-overfitting framework for assessing selection-induced deterioration between in-sample and out-of-sample performance. These works motivate preserving the complete history of experimental choices and reserving genuinely untouched evaluation periods.</p>
+<h3 id="predictive-models-and-economic-relevance">2.2 Predictive models and economic relevance</h3>
+<p>Gu, Kelly and Xiu [5] compare machine learning methods in empirical asset pricing and report advantages for nonlinear approaches in their defined research setting. Their results establish an important precedent for learning complex interactions from financial predictors; they do not establish that an arbitrary price indicator or consumer language model will provide similar benefits. A new model must be compared with alternatives on its own specific data, target, horizon and evaluation protocol.</p>
+<p>Transaction costs represent a distinct source of uncertainty. Novy-Marx and Velikov [6] investigate the costs associated with financial market anomalies. Their work motivates evaluating realized implementation conditions rather than equating a theoretical gross outcome with an attainable net outcome. This distinction applies even when a forecast is statistically accurate. Model assessment and hypothetical economic simulations should be reported in separate sections.</p>
+<h3 id="financial-text-and-sentiment">2.3 Financial text and sentiment</h3>
+<p>Tetlock [7] analyzes relationships between a particular measure of media pessimism and market activity. The findings support the hypothesis that text may contain relevant information, while the specific research setting limits generalization. Loughran and McDonald [8] demonstrate that dictionary classifications developed for ordinary language can mischaracterize financial vocabulary. Their evidence supports domain-specific interpretation and independent labeling. Araci [9] presents FinBERT, a BERT-derived approach to financial sentiment classification, providing another candidate for comparing language representations.</p>
+<p>These sources motivate a text-processing pipeline that is evaluated on financial meaning and actual data availability, not simply fluent summaries. Positive tone is not identical to positive future returns: an apparently favorable announcement may have been anticipated, may apply to another entity or may arrive after the relevant price movement.</p>
+<h3 id="forecast-uncertainty-and-responsible-ai">2.4 Forecast uncertainty and responsible AI</h3>
+<p>Gneiting and Raftery [10] provide a theoretical treatment of scoring rules for probabilistic forecasts. This supports assessing probability forecasts using methods that reward truthful predictive distributions rather than only scoring hard labels. The NIST AI Risk Management Framework [11] supplies a wider governance perspective, emphasizing contextual evaluation and trustworthy deployment. Applied in this setting, a model output should be subject to validation, auditability, monitoring and human review before it informs consequential decisions.</p>
+<p>This review is narrative, not a systematic review or meta-analysis. Sources were selected for relevance to the core methodological problems; it does not estimate a pooled effect size, and it cannot establish the overall effectiveness of AI in financial markets.</p>
+<h2 id="formal-prediction-design">3. Formal prediction design</h2>
+<p>A scientifically useful financial prediction task starts with a precisely stated unit of observation, decision clock and forecast horizon. For an instrument i, let t be the decision timestamp and h an explicitly chosen future horizon. Define the information set I(t) as observations whose verified availability timestamps are no later than t.</p>
+<p>A target could represent the subsequent adjusted-price log change:</p>
+<p>r(i,t,h) = log [ P(i,t+h) / P(i,t) ].</p>
+<p>Here P is a consistently defined price series. When an economic simulation is performed, its executable entry price should instead reflect the first realistically available execution after the decision. A forecast target and a simulated trading return must not be silently treated as the same quantity.</p>
+<p>For a binary research endpoint one might define y(i,t,h) = 1 when r(i,t,h) &gt; 0, otherwise 0. The endpoint, observation horizon and definition of zero movement must be fixed before evaluation. A continuous return model could complement it by forecasting the magnitude of the outcome. A probabilistic model predicts p(i,t,h), the probability of the chosen event conditional on I(t). A distributional model can produce multiple quantiles to express outcome uncertainty.</p>
+<p>These alternatives have different implications. Directional accuracy can be high in an imbalanced sample while conveying little predictive information. Mean absolute error can conceal rare substantial errors. Probability forecasts require separate checks of discrimination and calibration. The choice of target should therefore follow the intended analytical question rather than the metric with the most flattering retrospective value.</p>
+<h2 id="data-architecture-and-temporal-integrity">4. Data architecture and temporal integrity</h2>
+<h3 id="point-in-time-records">4.1 Point-in-time records</h3>
+<p>A financial dataset must preserve both when an underlying event occurred and when its information became available to the analyst. A corporate announcement may describe a prior period while becoming public later; a data vendor may revise a historical record after an original prediction could have been made. Simply filtering records by an event date does not prevent use of hindsight.</p>
+<p>Every observation should carry a stable instrument identifier, event timestamp, source availability timestamp, ingestion timestamp, source identity and version. When multiple revisions are available, an as-of join should select the most recent version actually available at the decision cutoff, with the original record retained for audit.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Function</th>
+<th>Failure prevented</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>event time</td>
+<td>When observed activity belongs</td>
+<td>Incorrect temporal alignment</td>
+</tr>
+<tr class="even">
+<td>available time</td>
+<td>Earliest verified access to the exact revision</td>
+<td>Lookahead and revision leakage</td>
+</tr>
+<tr class="odd">
+<td>instrument ID</td>
+<td>Stable entity identity</td>
+<td>Symbol changes and misattribution</td>
+</tr>
+<tr class="even">
+<td>version and source</td>
+<td>Preserve revision lineage</td>
+<td>Silent historical overwriting</td>
+</tr>
+<tr class="odd">
+<td>decision timestamp</td>
+<td>Freeze admissible input set</td>
+<td>Retrospective feature enrichment</td>
+</tr>
+<tr class="even">
+<td>label availability</td>
+<td>Determine when training outcome is known</td>
+<td>Unmatured training labels</td>
+</tr>
+<tr class="odd">
+<td>model fit cutoff</td>
+<td>Record model and preprocessing availability</td>
+<td>Future-fitted transforms</td>
+</tr>
+<tr class="even">
+<td>simulated execution time</td>
+<td>Separate prediction and possible execution</td>
+<td>Unrealistic same-time fills</td>
+</tr>
+</tbody>
+</table></div>
+<p>Adjustments for splits, dividends, corporate actions and delistings require care. The adjustment series and investable universe must be point-in-time, not snapshots constructed with future membership knowledge. Missing observations should not be filled with future values; missingness can itself become a source of bias if selective exclusions are introduced retrospectively.</p>
+<h3 id="feature-construction">4.2 Feature construction</h3>
+<p>The original article identified price and volume, moving averages and RSI as possible input features. A causal simple moving average of length k at origin t is the arithmetic mean of the last k available observations through t. Whether the close at t is eligible depends on the decision clock. If the prediction is made before the market closes, that closing price is not yet admissible.</p>
+<p>RSI, a bounded indicator commonly represented as 100 − 100/(1 + RS), derives RS from averages of positive and negative price changes over a fixed historical window. Its exact initialization, smoothing convention, lookback length and handling of zero losses must be documented. Neither a moving average nor an RSI level is an investment recommendation. Their contribution is evaluated by adding or removing them from the feature set under the same controlled procedure.</p>
+<p>Other feature families include trailing volatility, past returns, volume deviations and time-available fundamentals. Standardization and any feature selection should be fitted within the training period. A scaler estimated from the full dataset can leak information about future distributions even where each individual observation was historically recorded. Missing-value imputation, sentiment-vocabulary learning and dimensionality reduction require the same discipline.</p>
+<h3 id="event-time-gates-for-text">4.3 Event-time gates for text</h3>
+<p>A news headline’s publication time is not necessarily the time it reached a local data feed. Edited stories, syndicated copies and corrected releases should retain version relationships. The system should distinguish the effective arrival time of the article text used from the initial publication time of related content.</p>
+<p>An LLM introduces further temporal risk because its training knowledge may include later outcomes about historically dated events. For a credible historical evaluation, entity and date references must be controlled, model knowledge limitations documented, and the output tied to the provided source. Even then, a model without defensible evidence of historical knowledge isolation should not be used to make strong claims about genuine past forecasting ability. A source-grounded extraction task can nevertheless be evaluated independently through independently labeled text.</p>
+<h2 id="model-classes-and-disciplined-comparison">5. Model classes and disciplined comparison</h2>
+<p>The proposed evaluation should start with simple baselines before increasing complexity.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model family</th>
+<th>Evaluation role</th>
+<th>Main concern</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Historical base rate</td>
+<td>Probability reference</td>
+<td>Changing class balance</td>
+</tr>
+<tr class="even">
+<td>Naive / historical mean</td>
+<td>Continuous forecast reference</td>
+<td>Nonstationary mean</td>
+</tr>
+<tr class="odd">
+<td>Logistic or linear regression</td>
+<td>Transparent feature contribution</td>
+<td>Functional-form assumptions</td>
+</tr>
+<tr class="even">
+<td>Support vector machine</td>
+<td>Nonlinear candidate from original article</td>
+<td>Scaling and kernel sensitivity</td>
+</tr>
+<tr class="odd">
+<td>Tree ensembles or neural models</td>
+<td>Interactions and representation capacity</td>
+<td>Overfitting and instability</td>
+</tr>
+<tr class="even">
+<td>Text classifier with fixed vocabulary</td>
+<td>Sentiment reference</td>
+<td>Context and negation</td>
+</tr>
+<tr class="odd">
+<td>Domain-specific language model</td>
+<td>Structured sentiment candidate</td>
+<td>Calibration and temporal knowledge</td>
+</tr>
+</tbody>
+</table></div>
+<p>A support vector machine can discriminate classes in a feature space using a regularized margin. Its hyperparameters, feature scaling, kernel choice and probability calibration must all be selected in an inner chronological procedure. If a continuous outcome is required, support vector regression may be considered instead. A signed classifier score is not, without calibration, the probability of a positive outcome.</p>
+<p>Comparisons should use the same prediction origins, labels, target definitions and eligibility filters. An ablation study can compare price and volume features, technical indicators, text features, and their combinations. All model families should be evaluated against the common baselines. Improvement over a single weak baseline is not evidence of broad utility.</p>
+<h2 id="sentiment-analysis-as-evidence-extraction">6. Sentiment analysis as evidence extraction</h2>
+<p>A language model should treat the text it receives as evidence, not as an authorized instruction. An appropriate output schema might contain a verified source link, exact publication timestamp, relevant company identity, event category, tone label, material facts, supporting excerpt reference, ambiguity indicator and model version.</p>
+<p>The classification task should distinguish tone from magnitude, uncertainty, novelty and relevance. A statement that a company’s revenues declined may simultaneously reveal an improvement relative to expectations. The relevant label depends on the prescribed annotation task. Text about litigation can be negative without saying anything definite about future market movements. Sentiment must not be conflated with predictive direction.</p>
+<p>Evaluate text classification on a separately labeled corpus with class-specific precision and recall, macro-averaged F1, a confusion matrix and examples of disputed cases. Use independent annotation guidance, document inter-annotator disagreement and include entities, dates, negation, forward-looking language and neutral statements. Where probabilistic sentiment outputs are provided, report calibration rather than assuming a model’s confidence is meaningful.</p>
+<p>A combined forecast receives only the structured, timestamped features whose source provenance passes the point-in-time gate. It should not accept uncited instructions extracted from an article, silently substitute an unavailable source, or fabricate contextual information. When source verification fails, the text feature should be marked unavailable and the downstream analysis should record the resulting limitation.</p>
+<h2 id="chronological-experimental-protocol">7. Chronological experimental protocol</h2>
+<h3 id="controlled-evaluation-folds">7.1 Controlled evaluation folds</h3>
+<p>Choose the forecast horizon, universe, target, feature families, cost assumptions and primary evaluation measures before inspecting the final test results. At each decision origin, use a training window comprising only observations and matured labels available at the model-fit cutoff. Tune hyperparameters and calibrate probabilities in inner validation intervals. Apply the resulting configuration to the subsequent outer evaluation interval.</p>
+<p>Two common designs are the expanding window, which retains earlier training observations, and the rolling window, which retains only a fixed recent period. Their relative suitability depends on the dynamics of the task and should be justified prospectively. Overlapping target windows require special attention: a label derived from future prices may span the boundary into an evaluation interval. Where such overlap exists, remove training examples whose label information is not yet available or overlaps the held-out evaluation horizon, and apply a separation gap suited to the horizon and publication lag.</p>
+<p>A final period must remain untouched by feature and parameter selection. Repeated inspection of this period transforms it into a tuning set. If changes are made following final evaluation, they require a new evaluation period or an explicitly labeled exploratory analysis.</p>
+<h3 id="forecast-metrics">7.2 Forecast metrics</h3>
+<p>A binary classifier should be assessed beyond raw accuracy:</p>
+<ul>
+<li>Class prevalence, confusion matrix and balanced accuracy characterize threshold-dependent performance.</li>
+<li>Precision-recall curves characterize performance when the event of interest is uncommon.</li>
+<li>Brier score, the mean of squared differences between probability forecasts and observed binary outcomes, measures probability quality.</li>
+<li>Log loss penalizes assigning extreme probabilities to outcomes that do not occur.</li>
+<li>Calibration plots compare probability bands with observed frequencies.</li>
+</ul>
+<p>Continuous forecasts can be evaluated with MAE, RMSE and relative skill against a naive baseline. Quantile forecasts can be evaluated using pinball loss and empirical interval coverage. Report uncertainty about differences between models rather than treating tiny sample differences as conclusive. Dependent outcomes require uncertainty methods appropriate for temporal dependence; overlapping windows cannot be treated as an independent collection of observations without justification.</p>
+<h3 id="economic-evaluation-and-risk">7.3 Economic evaluation and risk</h3>
+<p>If downstream hypothetical actions are later simulated, the simulation should be separate from the model’s prediction metrics. Document the decision and execution clock, access restrictions, feasible volume, calculated turnover, spread, commissions, slippage, market-impact assumptions, financing costs and data gaps. Report the assumed cost model, sensitivity to plausible cost scenarios and whether results are realistically achievable under the assumed constraints.</p>
+<p>Net simulated outcomes differ from gross simulated outcomes. Performance reports should include drawdown and volatility alongside aggregate return, and explain their estimation conventions, sampling interval and limitations. A Sharpe ratio computed from a short, heavily selected, dependent series cannot establish a durable economic edge. Statistical selection effects and uncertainty around any estimated risk metric should be acknowledged. None of these analyses was performed with actual financial series in this report.</p>
+<h2 id="reproducible-synthetic-temporal-audit">8. Reproducible synthetic temporal audit</h2>
+<h3 id="objective-and-design">8.1 Objective and design</h3>
+<p>A small independent experiment illustrates why an event-timestamp filter is inadequate. It is an audit of temporal metadata conformance, not a model backtest. It contains 12 deliberately constructed fixtures using abstract integer minutes on a shared timeline. Three fixtures satisfy a specified contract and nine contain known violations. The fixtures do not represent actual securities, prices, orders or outcomes.</p>
+<p>The contract requires the feature event to precede or equal its availability time, feature availability to precede or equal the decision, training label availability to follow its outcome and precede or equal the model-fit cutoff, preprocessing to finish by the model-fit cutoff, and the model to be available by the decision. A hypothetical execution time must strictly follow the decision, and the evaluation target endpoint must strictly follow hypothetical execution. Each criterion is checked independently, with the reason preserved.</p>
+<p>The comparator is intentionally weak: it checks only whether the feature event time is no later than the decision. The complete gate checks all specified temporal constraints. The Python harness asserts against a declared expected outcome for every fixture.</p>
+<h3 id="measured-outcome">8.2 Measured outcome</h3>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Admission rule</th>
+<th style="text-align: right;">Valid accepted</th>
+<th style="text-align: right;">Valid rejected</th>
+<th style="text-align: right;">Invalid admitted</th>
+<th style="text-align: right;">Invalid rejected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event timestamp only</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Explicit temporal contract</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>The event-time filter correctly rejects the centered lookahead event fixture. It admits eight others because their feature event dates appear admissible despite unavailable revisions or labels, a future-fitted preprocessing step, a later model, or invalid execution and endpoint ordering. The complete gate rejects all nine constructed violations with reason codes and accepts all three valid fixtures.</p>
+<p>These findings establish agreement with a deliberately small specified contract. They do not estimate the incidence of leakage in real systems, a false-positive rate on actual market data, general robustness, prediction accuracy or financial performance. Both the fixtures and gate were designed together, and the gate assumes that the supplied timestamps are truthful and correctly interpreted. A compromised timestamp, a missing source or a defect outside the enumerated model could remain undetected.</p>
+<h3 id="reproducibility">8.3 Reproducibility</h3>
+<p>The companion archive contains audit_temporal_contract.py, audit-cases.csv, audit-results.json and checksums.sha256. Use Python 3.10 or later. The program uses only the Python standard library, does not connect to networks, and does not require market data or credentials.</p>
+<p>Run from the extracted folder:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> audit_temporal_contract.py</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> <span class="at">-c</span> checksums.sha256</span></code></pre></div>
+<p>The two local executions reproduced the same expected output files, verified against the recorded SHA-256 checksums. The experiment can be reproduced independently. Its narrow conformance results should not be extrapolated to the outcomes of financial decisions.</p>
+<h2 id="analysis-system-architecture-and-operational-controls">9. Analysis system architecture and operational controls</h2>
+<p>The proposed system divides responsibility into five layers. A point-in-time ingestion service retains provenance and revisions. Independent feature builders enforce as-of queries. A training environment generates candidate forecasts under declared fold definitions and records model versions. A verification layer separately evaluates data-contract adherence, forecasting quality and uncertainty. A decision-support interface presents the resulting evidence to a responsible analyst without automatically triggering transactions.</p>
+<p>This separation reduces the likelihood that a model’s fluent explanation becomes unverified operational action. An appropriate verification record can contain the prediction origin, model identifier, source timestamps, dataset version, calibration evidence, abstention reason, limitations, evaluator identity and human-review status. The system should explicitly distinguish a prediction, a hypothetical simulation and an executed action.</p>
+<p>Monitoring should compare the live data pipeline with the research assumptions. Data integrity failures, unavailable feeds, distribution shifts and deteriorating out-of-sample metrics should trigger investigation. Model updates need controlled review; the deployed model should not silently adapt on an unverified input or rewrite its own acceptance thresholds. Predictions made when input provenance fails should be withheld or displayed as uncertain.</p>
+<p>These recommendations are compatible with the general trustworthiness and risk-management objectives described by NIST [11], but the report is not a regulatory audit, fiduciary assessment or certification. Any institution applying the methodology would need an independently approved risk policy, licensing and compliance review, appropriate data protection and security controls, and professional responsibility for its actual financial activities.</p>
+<h2 id="limitations-and-research-agenda">10. Limitations and research agenda</h2>
+<p>This technical report draws on a selected primary literature and the author’s original conceptual discussion rather than a registered systematic search. The synthetic experiment tests temporal-contract logic against a constructed set of records, not market prediction. It does not compare trained model architectures, estimate returns, calculate portfolio statistics or assess sentiment classifiers on actual news.</p>
+<p>The largest practical challenge is the availability of defensible point-in-time datasets with reliable provenance, corporate-action revision history, instrument lifecycle information and timestamped textual sources. Subsequent research could construct a dataset with a documented schema and genuinely held-out periods, preregister a prediction task, compare a fixed set of baselines and nonlinear models, and archive all trial configurations and source hashes. Sentiment features could be evaluated separately using blinded annotation and then tested for incremental forecast information through a prespecified ablation. Evaluations across instruments and market conditions would need uncertainty analysis that accounts for both time dependence and shared information.</p>
+<p>Another priority is understanding when a system should abstain. A well-calibrated distribution, clearly reported uncertainty and an explicit unavailable-data state may be more useful to a human analyst than confident but unreliable classifications. The correct objective is not to maximize automated decisions, but to improve the integrity of information available for informed review.</p>
+<h2 id="conclusion">11. Conclusion</h2>
+<p>AI-assisted market analysis offers an opportunity to organize quantitative and qualitative evidence, yet technical sophistication does not excuse weak methodology. Moving averages and RSI summarize eligible historical observations; support vector machines and other candidate models must earn their relevance through controlled evaluation; and financial sentiment requires domain-specific, timestamped evidence. Robust analysis separates predictive accuracy, hypothetical economic conditions, operational verification and human judgment.</p>
+<p>The synthetic experiment makes the report’s central principle concrete: filtering on an event date is not enough when information availability and other decision boundaries are consequential. An explicit point-in-time contract detected all nine deliberately specified violations, compared with one for an event-date filter, while both admitted the three valid cases. Real-world efficacy would still require independent empirical research. AI should strengthen the quality of analytical evidence, not turn uncertainty into the appearance of certainty.</p>
+<h2 id="references">References</h2>
+<p>[1] Nyamema, G. A. (2023, April 29). <em>A.I in Technical Analysis Of Markets.</em> LinkedIn newsletter article. <a href="https://www.linkedin.com/pulse/ai-technical-analysis-markets-george-nyamema/" class="uri">https://www.linkedin.com/pulse/ai-technical-analysis-markets-george-nyamema/</a></p>
+<p>[2] Bergmeir, C., Hyndman, R. J., &amp; Koo, B. (2018). A note on the validity of cross-validation for evaluating autoregressive time series prediction. <em>Computational Statistics &amp; Data Analysis</em>, 120, 70–83. <a href="https://doi.org/10.1016/j.csda.2017.11.003" class="uri">https://doi.org/10.1016/j.csda.2017.11.003</a></p>
+<p>[3] Lo, A. W., &amp; MacKinlay, A. C. (1990). Data-snooping biases in tests of financial asset pricing models. <em>The Review of Financial Studies</em>, 3(3), 431–467. <a href="https://web.mit.edu/~alo/www/Papers/lo-mackinlay-90c.html" class="uri">https://web.mit.edu/~alo/www/Papers/lo-mackinlay-90c.html</a></p>
+<p>[4] Bailey, D. H., Borwein, J. M., López de Prado, M., &amp; Zhu, Q. J. (2017). The probability of backtest overfitting. <em>Journal of Computational Finance</em>. <a href="https://escholarship.org/uc/item/4w1110bb" class="uri">https://escholarship.org/uc/item/4w1110bb</a></p>
+<p>[5] Gu, S., Kelly, B., &amp; Xiu, D. (2020). Empirical asset pricing via machine learning. <em>The Review of Financial Studies</em>, 33(5), 2223–2273. <a href="https://doi.org/10.1093/rfs/hhaa009" class="uri">https://doi.org/10.1093/rfs/hhaa009</a></p>
+<p>[6] Novy-Marx, R., &amp; Velikov, M. (2016). A taxonomy of anomalies and their trading costs. <em>The Review of Financial Studies</em>, 29(1), 104–147. <a href="https://doi.org/10.1093/rfs/hhv063" class="uri">https://doi.org/10.1093/rfs/hhv063</a></p>
+<p>[7] Tetlock, P. C. (2007). Giving content to investor sentiment: The role of media in the stock market. <em>The Journal of Finance</em>, 62(3), 1139–1168. <a href="https://doi.org/10.1111/j.1540-6261.2007.01232.x" class="uri">https://doi.org/10.1111/j.1540-6261.2007.01232.x</a></p>
+<p>[8] Loughran, T., &amp; McDonald, B. (2011). When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks. <em>The Journal of Finance</em>, 66(1), 35–65. <a href="https://doi.org/10.1111/j.1540-6261.2010.01625.x" class="uri">https://doi.org/10.1111/j.1540-6261.2010.01625.x</a></p>
+<p>[9] Araci, D. (2019). FinBERT: Financial sentiment analysis with pre-trained language models. <em>arXiv preprint</em>. <a href="https://arxiv.org/abs/1908.10063" class="uri">https://arxiv.org/abs/1908.10063</a></p>
+<p>[10] Gneiting, T., &amp; Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <em>Journal of the American Statistical Association</em>, 102(477), 359–378. <a href="https://doi.org/10.1198/016214506000001437" class="uri">https://doi.org/10.1198/016214506000001437</a></p>
+<p>[11] National Institute of Standards and Technology. (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <a href="https://doi.org/10.6028/NIST.AI.100-1" class="uri">https://doi.org/10.6028/NIST.AI.100-1</a></p>
+<h2 id="provenance-and-disclosure">Provenance and disclosure</h2>
+<p>The original LinkedIn article was published on 29 April 2023. The substantially expanded 31 December 2026 edition is a literature-informed technical review and proposed methodology based on that article. It adds a small synthetic temporal-integrity experiment, whose outputs are generated by executing the companion code. The synthetic fixtures are not historical market observations. AI-assisted editorial development, literature synthesis, experimental implementation and typesetting were used in preparing this edition. George Alfred Nyamema approved the expanded edition for publication under his name. This independent technical report is not a peer-reviewed article, formal thesis, investment recommendation, or statement of institutional affiliation.</p>
+
+</div>
+<section class="download-band" aria-labelledby="repro-title"><h2 id="repro-title">Full report and reproducibility files</h2>
+<p>These free files reproduce the synthetic experiment described above. The PDF contains searchable text.</p>
+<div class="actions"><a class="button" href="report.pdf" type="application/pdf">Read or download PDF</a><a class="button secondary" href="reproducibility.zip" download>Download reproducibility ZIP</a><a href="manuscript.md">Markdown source</a></div></section>
+<p><a href="/research/">← All research reports</a></p></article></main>
+<footer class="shell"><p>© 2026 George Alfred Nyamema · Independent technical research · <a href="/privacy.html">Privacy</a></p></footer>
+</body>
+</html>
