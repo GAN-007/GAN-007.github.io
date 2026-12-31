@@ -7,11 +7,13 @@ import html
 import json
 import re
 import subprocess
+from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://gan-007.github.io"
 AUTHOR = "George Alfred Nyamema"
 DATE = "2026-12-31"
 REPORTS = [
+    ("ai-2026", "AI 2026", "AI economics · Finance · Commerce · Infrastructure"),
     ("evidence-gated-autonomy", "Evidence-Gated Autonomy", "LLM agent governance · Synthetic policy conformance"),
     ("beyond-green-builds", "Beyond Green Builds", "Software assurance · Synthetic mutation testing"),
     ("web-navigation", "From URL to User Experience", "Networking · Web architecture"),
@@ -36,6 +38,8 @@ def esc(val): return html.escape(val, quote=True)
 
 def shell(title, desc, path, content, metadata="", structured=""):
     canonical=BASE+path
+    og_image=BASE+(path+"cover.jpg" if path=="/research/ai-2026/" else PHOTO)
+    og_extra='\n<meta property="og:image:alt" content="Two distinct AI 2026 benchmark and adoption indicators, with separate denominators.">\n<meta name="twitter:card" content="summary_large_image">\n<meta property="article:published_time" content="2026-12-31">' if path=="/research/ai-2026/" else ""
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -51,7 +55,7 @@ def shell(title, desc, path, content, metadata="", structured=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{BASE+PHOTO}">
+<meta property="og:image" content="{og_image}">{og_extra}
 <meta property="og:type" content="{'article' if metadata else 'website'}">
 {metadata}
 {structured}
@@ -108,7 +112,8 @@ for slug, short, theme in REPORTS:
         "author":{"@type":"Person","name":AUTHOR,"url":BASE+"/","image":BASE+PHOTO},
         "datePublished":DATE,"dateModified":DATE,"description":abstract,"url":BASE+path,
         "mainEntityOfPage":BASE+path,"encoding":{"@type":"MediaObject","contentUrl":pdf_url,"encodingFormat":"application/pdf"},
-        "isAccessibleForFree":True,"image":BASE+PHOTO},ensure_ascii=False).replace("</","<\\/")
+        "isAccessibleForFree":True,"image":BASE+(path+"cover.jpg" if slug=="ai-2026" else PHOTO)},ensure_ascii=False).replace("</","<\\/")
+    share_link=(f'<a class="button secondary" href="https://www.linkedin.com/sharing/share-offsite/?url={quote(BASE+path, safe="")}">Share on LinkedIn</a>' if slug=="ai-2026" else "")
     fragment=subprocess.run(["pandoc","--from=markdown+autolink_bare_uris","--to=html5","--wrap=none"],input=body,text=True,check=True,capture_output=True).stdout
     fragment=re.sub(r"(<table(?:\s+[^>]*)?>)", r'<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0">\1',fragment).replace("</table>","</table></div>")
     content=f'''<main id="main" class="shell article-shell"><article>
@@ -126,7 +131,7 @@ for slug, short, theme in REPORTS:
 <div class="actions"><a class="button" href="report.pdf" type="application/pdf">Read or download PDF</a>{zip_bottom}<a href="manuscript.md">Markdown source</a></div></section>
 <p><a href="/research/">← All research reports</a></p></article></main>'''
     # Place download links immediately after the author line for readers and crawlers while keeping abstract visible next.
-    content=content.replace('</header>\n<div class="prose">',f'<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a>{zip_top}</div></header>\n<div class="prose">',1)
+    content=content.replace('</header>\n<div class="prose">',f'<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a>{zip_top}{share_link}</div></header>\n<div class="prose">',1)
     (directory/"index.html").write_text(shell(title,abstract,path,content,metadata,f'<script type="application/ld+json">{jsonld}</script>'),encoding="utf-8")
     teaser=abstract.split(". ")[0]+"."
     cards.append(f'''<article class="report-card"><p class="kicker">{esc(theme)}</p><h2><a href="{path}">{esc(title)}</a></h2><p class="meta">{AUTHOR} · {card_date}</p><p>{esc(teaser)}</p><div class="actions"><a class="button" href="{path}">Read report <span aria-hidden="true">→</span></a><a class="button secondary" href="{path}report.pdf">PDF</a>{zip_card}</div></article>''')
