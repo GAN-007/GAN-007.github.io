@@ -88,7 +88,7 @@ for slug, short, theme in REPORTS:
         body=body[:endabstract]+"\n\n"+section+body[endabstract:]
     original=ORIGINALS.get(slug)
     version=original[3] if original else "1.0"
-    original_info=(f'<p class="original-publication">Original LinkedIn publication: <time datetime="{original[0]}">{original[1]}</time> · <a href="{esc(original[2])}">Original article ↗</a></p><p>Expanded research edition: <time datetime="{DATE}">31 December 2026</time> · Version {version}</p>' if original else f'<p><time datetime="{DATE}">31 December 2026</time> · Version {version}</p>')
+    original_info=(f'<p class="original-publication"><time datetime="{original[0]}">{original[1]}</time> · <a href="{esc(original[2])}">LinkedIn ↗</a></p><p class="collection-date">Prepared for this collection: <time datetime="{DATE}">31 December 2026</time> · Version {version}</p>' if original else f'<p><time datetime="{DATE}">31 December 2026</time> · Version {version}</p>')
     subtitle=re.search(r"^## (?!Publication provenance and disclosure)([^\n]+)$",manuscript[:match.start()],re.M)
     subtitle_html=f'\n<p class="lead">{esc(subtitle.group(1))}</p>' if subtitle else ""
     has_zip=(directory/"reproducibility.zip").is_file()
@@ -97,7 +97,7 @@ for slug, short, theme in REPORTS:
     zip_card=f'<a href="/research/{slug}/reproducibility.zip" download>Reproducibility ZIP</a>' if has_zip else ""
     download_heading="Full report and reproducibility files" if has_zip else "Full report and manuscript"
     download_desc="These free files reproduce the synthetic experiment described above. The PDF contains searchable text." if has_zip else "The full report and its Markdown source are freely available. The PDF contains searchable text."
-    card_date=f'Original {original[1]} · Expanded ' if original else ""
+    card_date=(f'<time datetime="{original[0]}">{original[1]}</time> · LinkedIn' if original else f'<time datetime="{DATE}">31 December 2026</time> · v{version}')
     path=f"/research/{slug}/"
     pdf_url=BASE+path+"report.pdf"
     metadata="\n".join(f'<meta name="{name}" content="{esc(value)}">' for name,value in [
@@ -129,7 +129,7 @@ for slug, short, theme in REPORTS:
     content=content.replace('</header>\n<div class="prose">',f'<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a>{zip_top}</div></header>\n<div class="prose">',1)
     (directory/"index.html").write_text(shell(title,abstract,path,content,metadata,f'<script type="application/ld+json">{jsonld}</script>'),encoding="utf-8")
     teaser=abstract.split(". ")[0]+"."
-    cards.append(f'''<article class="report-card"><p class="kicker">{esc(theme)}</p><h2><a href="{path}">{esc(title)}</a></h2><p class="meta">{AUTHOR} · {card_date}<time datetime="{DATE}">31 December 2026</time> · v{version}</p><p>{esc(teaser)}</p><div class="actions"><a class="button" href="{path}">Read report <span aria-hidden="true">→</span></a><a class="button secondary" href="{path}report.pdf">PDF</a>{zip_card}</div></article>''')
+    cards.append(f'''<article class="report-card"><p class="kicker">{esc(theme)}</p><h2><a href="{path}">{esc(title)}</a></h2><p class="meta">{AUTHOR} · {card_date}</p><p>{esc(teaser)}</p><div class="actions"><a class="button" href="{path}">Read report <span aria-hidden="true">→</span></a><a class="button secondary" href="{path}report.pdf">PDF</a>{zip_card}</div></article>''')
 
 description="Independent technical research by George Alfred Nyamema on reliable AI systems, software assurance, web architecture, computing history, business intelligence and responsible financial systems."
 content=f'''<main id="main" class="shell"><header class="research-hero"><p class="kicker">ENGINEERING · AI · REPRODUCIBLE SYSTEMS</p><h1>Research &amp; technical reports</h1><p class="lead">{description}</p><div class="byline"><img src="{PHOTO}" width="80" height="80" alt="Portrait of George Alfred Nyamema"><div><strong>{AUTHOR}</strong><p>Independent researcher · Engineering, Data &amp; AI</p></div></div><p class="note">These are self-published independent technical reports, not peer-reviewed papers or institutional dissertations. Each article describes its evidence, methodology and limitations.</p></header><section aria-label="Published reports" class="report-grid">{''.join(cards)}</section></main>'''
