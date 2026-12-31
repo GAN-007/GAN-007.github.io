@@ -108,6 +108,8 @@ try {
     check(r.url().endsWith('/research/'),'research index navigation failed');
     check(await r.getByRole('heading',{level:1,name:'Research & technical reports'}).isVisible(),'research index heading absent');
     check(await r.locator('.report-card').count()===2,'research index does not contain two reports');
+    check(await r.locator('.note').innerText()==="These are self-published independent technical reports, not peer-reviewed papers or institutional dissertations. Each article describes its evidence, methodology and limitations.",'research index overview mismatches approved text');
+    check(!(await r.locator('.note').innerText()).includes('AI drafting assistance'),'research index overview contains article-only disclosure');
     for (const slug of ['evidence-gated-autonomy','beyond-green-builds']) {
       await r.locator('.report-card h2 a[href="/research/'+slug+'/"]').click();
       check(r.url().endsWith('/research/'+slug+'/'),'canonical research page navigation failed');
