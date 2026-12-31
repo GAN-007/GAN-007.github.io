@@ -278,7 +278,7 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v12')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v13')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
@@ -289,7 +289,9 @@ try {
   await swPage.goto(origin+'/flagships/fintech-risk/evaluation/');check(await swPage.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'offline bank snapshot broken');
   await swPage.goto(origin+'/flagships/tokenforge/evaluation/');check(await swPage.getByRole('heading',{name:'TokenForge Lab',exact:true}).isVisible(),'offline TokenForge benchmark broken');
   await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
+  check(await swPage.locator('.archive-doi').count()===8,'offline research citations missing');
   await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
+  check(await swPage.locator('.top-actions .archive-doi').getAttribute('href')==='https://doi.org/10.5281/zenodo.25837005','offline article citation missing');
   for (const slug of ['ai-2026', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {await swPage.goto(origin+'/research/'+slug+'/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline expanded report broken: '+slug);}
   await swPage.goto(origin+'/ops-intelligence-demo.html');check(await swPage.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'offline work sample broken');
   await swContext.close();
