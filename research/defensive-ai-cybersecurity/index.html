@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020a18">
+<meta name="robots" content="index, follow">
+<meta name="author" content="George Alfred Nyamema">
+<title>Artificial Intelligence in Malware Defense</title>
+<meta name="description" content="Artificial intelligence can improve malware defense by helping analysts discover suspicious patterns, prioritize alerts and coordinate containment. The value of those capabilities depends on the reliability of the underlying evidence and the security of the surrounding operational process. Revisiting a 2023 commentary on AI, viruses, worms and spyware, this narrative review examines static and behavioral detection, statistical anomaly detection, evaluation under rare-event conditions, concept drift, responsible incident response and governance of AI-enabled defensive systems. Drawing on primary research and standards from the literature, it argues that benchmark discrimination is insufficient evidence of operational benefit. A transparent worked example illustrates the impact of the underlying event rate on alert precision. A proposed architecture combines existing security controls, authorized telemetry, learned scoring, human-confirmed incident decisions and auditable recovery. The discussion is defensive: it does not provide malicious code, exploitation procedures or evasion methods. No real-world experiment, data collection or measured security improvement is claimed. The paper concludes with a staged evaluation plan for organizations seeking effective and proportionate integration of AI into cybersecurity operations.">
+<link rel="canonical" href="https://gan-007.github.io/research/defensive-ai-cybersecurity/">
+<link rel="icon" href="/main.png" type="image/png">
+<meta property="og:title" content="Artificial Intelligence in Malware Defense">
+<meta property="og:description" content="Artificial intelligence can improve malware defense by helping analysts discover suspicious patterns, prioritize alerts and coordinate containment. The value of those capabilities depends on the reliability of the underlying evidence and the security of the surrounding operational process. Revisiting a 2023 commentary on AI, viruses, worms and spyware, this narrative review examines static and behavioral detection, statistical anomaly detection, evaluation under rare-event conditions, concept drift, responsible incident response and governance of AI-enabled defensive systems. Drawing on primary research and standards from the literature, it argues that benchmark discrimination is insufficient evidence of operational benefit. A transparent worked example illustrates the impact of the underlying event rate on alert precision. A proposed architecture combines existing security controls, authorized telemetry, learned scoring, human-confirmed incident decisions and auditable recovery. The discussion is defensive: it does not provide malicious code, exploitation procedures or evasion methods. No real-world experiment, data collection or measured security improvement is claimed. The paper concludes with a staged evaluation plan for organizations seeking effective and proportionate integration of AI into cybersecurity operations.">
+<meta property="og:url" content="https://gan-007.github.io/research/defensive-ai-cybersecurity/">
+<meta property="og:image" content="https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp">
+<meta property="og:type" content="article">
+<meta name="citation_title" content="Artificial Intelligence in Malware Defense">
+<meta name="citation_author" content="George Alfred Nyamema">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://gan-007.github.io/research/defensive-ai-cybersecurity/report.pdf">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "Artificial Intelligence in Malware Defense", "headline": "Artificial Intelligence in Malware Defense", "author": {"@type": "Person", "name": "George Alfred Nyamema", "url": "https://gan-007.github.io/", "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}, "datePublished": "2026-12-31", "dateModified": "2026-12-31", "description": "Artificial intelligence can improve malware defense by helping analysts discover suspicious patterns, prioritize alerts and coordinate containment. The value of those capabilities depends on the reliability of the underlying evidence and the security of the surrounding operational process. Revisiting a 2023 commentary on AI, viruses, worms and spyware, this narrative review examines static and behavioral detection, statistical anomaly detection, evaluation under rare-event conditions, concept drift, responsible incident response and governance of AI-enabled defensive systems. Drawing on primary research and standards from the literature, it argues that benchmark discrimination is insufficient evidence of operational benefit. A transparent worked example illustrates the impact of the underlying event rate on alert precision. A proposed architecture combines existing security controls, authorized telemetry, learned scoring, human-confirmed incident decisions and auditable recovery. The discussion is defensive: it does not provide malicious code, exploitation procedures or evasion methods. No real-world experiment, data collection or measured security improvement is claimed. The paper concludes with a staged evaluation plan for organizations seeking effective and proportionate integration of AI into cybersecurity operations.", "url": "https://gan-007.github.io/research/defensive-ai-cybersecurity/", "mainEntityOfPage": "https://gan-007.github.io/research/defensive-ai-cybersecurity/", "encoding": {"@type": "MediaObject", "contentUrl": "https://gan-007.github.io/research/defensive-ai-cybersecurity/report.pdf", "encodingFormat": "application/pdf"}, "isAccessibleForFree": true, "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}</script>
+<link rel="stylesheet" href="/research/research.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell nav">
+<a href="/" class="brand">GN <span>George Nyamema</span></a>
+<nav aria-label="Primary navigation"><a href="/">Portfolio</a><a href="/research/" >Research</a></nav>
+</div></header>
+<main id="main" class="shell article-shell"><article>
+<p class="breadcrumb"><a href="/research/">Research</a> / Technical report</p>
+<header class="article-header">
+<p class="kicker">Defensive cybersecurity · Accountable AI response</p>
+<h1>Artificial Intelligence in Malware Defense</h1>
+<p class="lead">Evidence, evaluation and accountable response to viruses, worms and spyware</p>
+<div class="byline"><img src="/assets/images/george-nyamema-hero-640.webp" width="80" height="80" alt="Portrait of George Alfred Nyamema"><div><strong>George Alfred Nyamema</strong><p class="original-publication">Original LinkedIn publication: <time datetime="2023-04-28">28 April 2023</time> · <a href="https://www.linkedin.com/pulse/what-ai-do-computer-viruses-worms-spyware-george-nyamema">Original article ↗</a></p><p>Expanded research edition: <time datetime="2026-12-31">31 December 2026</time> · Version 2.0</p><p>Independent technical report · Not peer-reviewed</p></div></div>
+<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a></div></header>
+<div class="prose">
+<h2 id="abstract">Abstract</h2>
+<p>Artificial intelligence can improve malware defense by helping analysts discover suspicious patterns, prioritize alerts and coordinate containment. The value of those capabilities depends on the reliability of the underlying evidence and the security of the surrounding operational process. Revisiting a 2023 commentary on AI, viruses, worms and spyware, this narrative review examines static and behavioral detection, statistical anomaly detection, evaluation under rare-event conditions, concept drift, responsible incident response and governance of AI-enabled defensive systems. Drawing on primary research and standards from the literature, it argues that benchmark discrimination is insufficient evidence of operational benefit. A transparent worked example illustrates the impact of the underlying event rate on alert precision. A proposed architecture combines existing security controls, authorized telemetry, learned scoring, human-confirmed incident decisions and auditable recovery. The discussion is defensive: it does not provide malicious code, exploitation procedures or evasion methods. No real-world experiment, data collection or measured security improvement is claimed. The paper concludes with a staged evaluation plan for organizations seeking effective and proportionate integration of AI into cybersecurity operations.</p>
+<p><strong>Keywords:</strong> malware defense; machine learning; anomalous behavior; endpoint detection; incident response; base-rate fallacy; AI governance.</p>
+<h2 id="research-questions-and-method">Research questions and method</h2>
+<p>This selective narrative literature review addresses three questions: Where can learned models complement established defenses? What metrics and evaluation designs distinguish technical discrimination from useful operational detection? How should containment and recovery be governed when a model is fallible? It prioritizes primary malware benchmark studies, original statistical research and official defensive guidance. No live malware, exploit, confidential telemetry or personal data was collected or analyzed. The numerical example is mathematical and hypothetical; the architecture and evaluation plan are proposals, not reported deployments. This December 2026 expansion was developed with AI-assisted research synthesis, drafting and editing. It has not been peer reviewed.</p>
+<h2 id="central-proposition">Central proposition</h2>
+<p>AI should augment prevention and incident response, not take unsupervised control of an organization’s endpoints, network or personnel decisions. Detection quality, response accountability and security of the AI system itself must be evaluated separately.</p>
+<!-- PAGE -->
+<h2 id="threat-definitions-and-the-role-of-defensive-intelligence">1. Threat definitions and the role of defensive intelligence</h2>
+<h2 id="understanding-the-problem">1.1 Understanding the problem</h2>
+<p>Malware is software or code that compromises a system’s confidentiality, integrity or availability. The NIST malware incident prevention and handling guide emphasizes preventive measures alongside the capability to contain, remove and recover from incidents [2]. Viruses, worms and spyware describe different forms of harmful software behavior. A virus is commonly associated with attaching to a host file or other object; a worm can spread independently through connected systems; spyware gathers information without the user’s appropriate awareness or authorization. Contemporary incidents may involve combinations of these behaviors, so categories should support interpretation rather than substitute for evidence.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Threat category</th>
+<th>Defensive concern</th>
+<th>Examples of relevant protection</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Virus</td>
+<td>Integrity compromise</td>
+<td>Trusted software, file integrity, endpoint monitoring, backups.</td>
+</tr>
+<tr class="even">
+<td>Worm</td>
+<td>Spread across systems</td>
+<td>Patch management, segmentation, account safeguards, network monitoring.</td>
+</tr>
+<tr class="odd">
+<td>Spyware</td>
+<td>Unauthorized information access</td>
+<td>Least privilege, application controls, privacy-conscious monitoring.</td>
+</tr>
+</tbody>
+</table></div>
+<p>An unknown threat, including a possible incident involving a previously unknown software flaw, is not reliably identifiable merely because it is unusual. No ML model can guarantee protection against every zero-day attack. Novelty detection may help surface suspicious activity, but legitimate software changes can also look novel and malicious activity may resemble ordinary activity. Timely patching, access control, secure configuration and verified recovery plans remain fundamental.</p>
+<h2 id="where-ai-may-help">1.2 Where AI may help</h2>
+<p>A defensive AI system can estimate how unusual or risky an observed pattern is relative to prior data. It may classify a file or process, correlate repeated alerts, or support an analyst in interpreting a large collection of authorized logs. Statistical models and rules can operate together: rules provide specific, interpretable checks; classifiers estimate similarity to known categories; behavior-based detectors highlight departures from expectations.</p>
+<p>The original commentary [1] proposed better detection, isolation and user-behavior monitoring. The expanded view distinguishes those functions. Detection produces an indication that warrants investigation. A containment decision changes system availability or access, so it requires clear operational authority and stronger evidence. Monitoring user behavior raises particular privacy and fairness concerns; statistical deviation must not be treated as proof of wrongdoing.</p>
+<h2 id="the-purpose-of-a-security-alert">1.3 The purpose of a security alert</h2>
+<p>A useful alert answers a bounded question: what did the monitoring system observe, why is it relevant, what evidence supports the concern, and what next verification step is appropriate? The alert is not itself a confirmed incident. This distinction allows teams to prioritize attention while preserving the presumption that evidence must be investigated and corroborated.</p>
+<!-- PAGE -->
+<h2 id="detection-methods-static-behavioral-and-contextual">2. Detection methods: static, behavioral and contextual</h2>
+<h2 id="static-classification">2.1 Static classification</h2>
+<p>Static analysis examines attributes of a file or artifact without executing it. A learned classifier may estimate a likelihood that an artifact belongs to a malicious category. Anderson and Roth’s EMBER research provided a public benchmark of derived features for Windows Portable Executable malware classification and a baseline model [3]. Its publication illustrates the usefulness of shared datasets for testing models under defined conditions. However, performance on one benchmark is not direct evidence of performance on future files, different operating systems or an organization’s particular production environment.</p>
+<p>Static classification should be treated as one signal rather than an attribution engine. File reputation, authorized provenance checks and endpoint controls may independently influence investigation priorities. The fact that a model generates a risk score does not by itself prove that a particular file has executed, caused harm or originated with a particular threat actor.</p>
+<h2 id="behavioral-and-network-monitoring">2.2 Behavioral and network monitoring</h2>
+<p>Behavioral monitoring examines observed events, such as process activity, unusual network communication or atypical changes in an application’s access patterns. These observations can help detect diverse manifestations of malicious activity. A defense platform should make telemetry provenance and collection coverage visible. Gaps in logging, failed sensors, timing differences and unfamiliar but legitimate applications can materially change the interpretation.</p>
+<p>A network-based detector can correlate observations from several systems, potentially making widespread incidents easier to investigate than single-host alerts. However, correlation does not necessarily establish causation. Monitoring should be justified by a defined defensive purpose, and personal content should be minimized. Organizational authorization, data-handling controls and applicable privacy requirements should determine what may be collected, retained and shared.</p>
+<h2 id="integrating-complementary-signals">2.3 Integrating complementary signals</h2>
+<p>Combining multiple detection sources is valuable when they supply independent evidence. A decision-support interface can group related observations so that an analyst sees an event sequence rather than isolated notifications. Confidence should depend on source quality, timestamps, corroboration and operational context. Counting multiple alerts generated from the same underlying event as independent corroboration would exaggerate certainty.</p>
+<p>A practical design maintains separate fields for a model’s estimated risk, the reason for that estimate, observed evidence and the investigation outcome. For example, an anomalous observation may create a pending review record. A confirmed incident requires a defensible association with verified events. An unreviewed record must not become an automatically confirmed incident simply because the model score was high.</p>
+<p><strong>Defensive design principle:</strong> Preserve uncertainty as an explicit state. Distinguish observed events, statistical inferences and verified findings. This makes later corrections possible and protects the quality of training labels generated by operational review.</p>
+<!-- PAGE -->
+<h2 id="measuring-useful-detection-the-base-rate-problem">3. Measuring useful detection: the base-rate problem</h2>
+<h2 id="why-a-high-accuracy-number-can-be-misleading">3.1 Why a high accuracy number can be misleading</h2>
+<p>Security events of interest are often rare relative to normal system activity. Axelsson’s analysis of intrusion detection examined how low event prevalence can undermine the usefulness of alarms unless false alarms are sufficiently controlled [4]. Overall accuracy alone obscures this problem. A detector can classify almost every event correctly while generating many more false alerts than real ones.</p>
+<p>Consider an illustrative daily batch of 100,000 evaluated events, of which 100 are genuinely malicious (0.1% prevalence). Assume a hypothetical detector with 95% recall and a 1% false-positive rate. These values are stipulated for arithmetic illustration only; they are not observations from a deployed model.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Hypothetical classification</th>
+<th style="text-align: right;">Truly malicious</th>
+<th style="text-align: right;">Truly benign</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alert generated</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">999</td>
+<td style="text-align: right;">1,094</td>
+</tr>
+<tr class="even">
+<td>No alert</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">98,901</td>
+<td style="text-align: right;">98,906</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">99,900</td>
+<td style="text-align: right;">100,000</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Derived values:</strong> Recall = 95/100 = 95%. Precision = 95/1,094 ≈ 8.68%. Accuracy = (95 + 98,901)/100,000 = 98.996%. Nearly 91.3% of the alerts in this example would concern benign events, despite high recall and accuracy. Analyst time, investigation disruption and any containment cost must be considered before choosing an alert threshold.</p>
+<h2 id="the-operational-meaning-of-metrics">3.2 The operational meaning of metrics</h2>
+<p>Precision answers how frequently generated alerts are associated with actual positive events under the specified definition. Recall measures how much of the positive population is detected. Specificity or its complement, the false-positive rate, describes the treatment of genuinely negative events. These measures are different from the business impact of an operational decision.</p>
+<p>A model’s predicted probability is also distinct from empirical calibration: among observations assigned a given probability, the observed event frequency should be consistent with that probability before it is treated as a meaningful prediction. The evaluation process should report uncertainty and accommodate changes in the population being evaluated.</p>
+<h2 id="thresholds-involve-choices">3.3 Thresholds involve choices</h2>
+<p>The decision to prioritize or investigate an event should reflect the consequences of false negatives and false positives. An alert that is inexpensive to inspect imposes a different cost from automated endpoint isolation. Review priorities can therefore have several thresholds, provided they are documented and tested. Even when a detector flags a critical event, response authorization should remain separate. A classifier optimized to produce useful investigations cannot determine the organization’s authority to disable access, block a device or interfere with essential operations.</p>
+<!-- PAGE -->
+<h2 id="generalization-evaluation-integrity-and-continuous-assurance">4. Generalization, evaluation integrity and continuous assurance</h2>
+<h2 id="realistic-validation">4.1 Realistic validation</h2>
+<p>Pendlebury and colleagues demonstrated how spatial and temporal evaluation bias can inflate malware classification results. Their TESSERACT work emphasized that training and test data should reflect realistic distributions and chronology [5]. The practical implication is that a model should not be evaluated using hindsight unavailable at its actual decision time. Random shuffling of related data can be misleading if similar or duplicate observations appear on both sides of a train/test boundary.</p>
+<p>A proposed defensive evaluation should use historical data only when legitimately available and suitable for the intended processing purpose. It should define the scope of labels, separate data by deployment-relevant time periods, identify duplicates or correlated observations, and document the population to which the findings apply. Test data must not be reused repeatedly to optimize a reported final performance result.</p>
+<h2 id="change-after-release">4.2 Change after release</h2>
+<p>Data distributions can shift after deployment. Legitimate application updates, changes in organizational processes and developments in the threat landscape can invalidate assumptions made during model development. Alert volume, precision from reviewed cases, sensor health and other operational indicators should be tracked over time. A change should trigger investigation, not an automatic conclusion that a changed threat pattern has been detected.</p>
+<p>Retraining also needs a controlled process. Model versions, data provenance and assessment results should be recorded; updated models should be reviewed before promotion to protection-critical use. It should be possible to revert to a previously verified release when performance or system integrity degrades. Human-reviewed outcomes are especially valuable but may themselves be incomplete or biased if only high-scoring alerts were ever investigated.</p>
+<h2 id="independent-assurance">4.3 Independent assurance</h2>
+<p>A security team should assess both detector performance and the behavior of the system when the detector is unavailable. Logging, access control, rules and established incident response mechanisms should remain functional independently of an AI service. A model failure must not silently remove core security monitoring.</p>
+<p>Evaluation should include evidence coverage, a clearly specified review policy and controlled testing against benign scenarios and pre-approved defensive simulations. Test results should be documented without exposing personally identifying telemetry or creating a new repository of sensitive security artifacts.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Evaluation dimension</th>
+<th>Review criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Detection</td>
+<td>Precision and recall with representative prevalence.</td>
+</tr>
+<tr class="even">
+<td>Reliability</td>
+<td>Correct abstention, missing-data handling and fallback.</td>
+</tr>
+<tr class="odd">
+<td>Timeliness</td>
+<td>Time to assess an alert and take authorized action.</td>
+</tr>
+<tr class="even">
+<td>Safety</td>
+<td>False containment, service disruption, privacy incidents.</td>
+</tr>
+<tr class="odd">
+<td>Durability</td>
+<td>Performance across versions, periods and environments.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are suggested dimensions for a future empirical assessment. No particular vendor’s security effectiveness is inferred from them.</p>
+<!-- PAGE -->
+<h2 id="a-proposed-evidence-gated-incident-response-architecture">5. A proposed evidence-gated incident response architecture</h2>
+<p>The architecture below is a conceptual defensive design inspired by NIST’s malware guidance [2], Cybersecurity Framework 2.0 [6] and the 2025 incident response community profile [7]. It is not an assertion that any organization has implemented it.</p>
+<h2 id="collect-normalize-and-verify">5.1 Collect, normalize and verify</h2>
+<p>Authorized endpoint, network, identity and service logs feed a bounded ingestion layer. The layer records source identifiers, time, coverage, integrity and processing state. It deduplicates observations without losing relevant corroboration. A data record should not be classified as complete when one or more required sources were unavailable; incomplete evidence is recorded explicitly. A rules engine applies established security checks and a model produces an advisory risk estimate, with reasons and uncertainty where available.</p>
+<h2 id="investigate-and-decide">5.2 Investigate and decide</h2>
+<p>A correlation layer groups alerts into cases. An analyst can inspect the original evidence, assess alternative explanations and record a disposition. A policy engine checks whether proposed actions are allowed and proportionate to the case. Containment of a production system can affect business continuity; it should be carried out only through a previously authorized incident response mechanism with safeguards and an accountable decision owner.</p>
+<h2 id="contain-recover-and-learn">5.3 Contain, recover and learn</h2>
+<p>Where containment is approved, an incident response platform should record the actual result and verify whether the intended protection was achieved. Recovery requires restoring systems from verified trusted states, validating service integrity, reviewing affected access and addressing documented root causes. The NIST incident response profile places these activities within broader risk management rather than treating incident response as an isolated technical workflow [7].</p>
+<p>Capture a structured review: the triggering evidence, case decision, response taken, result, time, limitations and corrective measures. Distinguish the observation from the inferred explanation. Updated policies and model improvements should be evaluated before they affect production decisions.</p>
+<h2 id="decision-boundary">Decision boundary</h2>
+<p><strong>Telemetry and rules → advisory ML assessment → evidence-linked case → authorized decision → verified action → recovery and learning.</strong></p>
+<p>Generative AI may assist with analyst summaries, reporting and retrieving relevant internal playbooks. Its output should remain explainable and linked to original evidence. A generated instruction, alert or summary must never be treated as an external authorization. The model should have limited access to tools and information appropriate to its bounded task.</p>
+<h2 id="operational-acceptance-conditions">5.4 Operational acceptance conditions</h2>
+<p>Before any production use, test that duplicate events do not trigger repeated actions; an unavailable model does not impair core controls; unauthorized requests remain blocked; false classifications can be corrected; and remediation, restoration and approval outcomes are independently verifiable. These tests concern defensive workflow integrity, not the operation or optimization of malicious software.</p>
+<!-- PAGE -->
+<h2 id="safeguarding-ai-enabled-defenses-and-drawing-conclusions">6. Safeguarding AI-enabled defenses and drawing conclusions</h2>
+<h2 id="the-detector-is-also-an-asset-to-protect">6.1 The detector is also an asset to protect</h2>
+<p>Models, training data, interfaces and telemetry services are information-system components. The NIST adversarial ML taxonomy in its 2025 final edition describes classes of risks affecting AI systems and approaches to managing them [8]. These include compromised data or model integrity, privacy breaches and attempts to manipulate outcomes. A defender should protect model repositories, validate provenance, limit access, monitor anomalous usage and maintain recovery procedures. This paper discusses risk categories and controls only, not attack procedures.</p>
+<p>The 2023 AI Risk Management Framework [9] and the 2024 generative-AI profile [10] provide complementary guidance on governance and measurement. The joint NCSC and CISA secure AI development guidelines [11] emphasize putting security considerations throughout the lifecycle, rather than adding them only after deployment. These are voluntary frameworks or guidance rather than universal guarantees of legal compliance.</p>
+<h2 id="a-staged-defensive-research-plan">6.2 A staged defensive research plan</h2>
+<p>A future implementation study could compare an established detection workflow against a model-assisted version under a pre-registered evaluation plan. Start with an authorized, well-defined telemetry environment and a fixed label taxonomy. Measure the baseline, then evaluate advisory model outputs without changing live protection behavior. Have qualified analysts independently review relevant cases using a documented rubric. Assess alert usefulness, missed genuine incidents, review burden, timeliness, privacy and system reliability. Only consider carefully controlled automation after explicit acceptance criteria have been met.</p>
+<p>A reproducible evaluation report should describe the dataset’s provenance and date boundaries, population and class prevalence, anonymization or minimization procedures, adjudication of uncertain labels, model version, comparison baselines, decision thresholds and confidence intervals where meaningful. It should acknowledge unresolved labels and missing coverage. No numerical performance improvement is claimed in this article; the plan identifies how that claim could be tested.</p>
+<h2 id="limitations">6.3 Limitations</h2>
+<p>This review selects influential examples rather than exhaustively surveying malware detection research; comparisons across papers may involve different populations, labels, platforms and threat contexts. The synthetic base-rate example assumes fixed rates and independent classification of events, while actual incidents can involve related observations and evolving prevalence. The operational architecture has not been implemented or validated here. No evidence is offered for perfect detection, automated attribution or universal zero-day protection. The discussion does not imply that an AI-generated risk assessment justifies disciplinary action against an employee.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>AI offers an opportunity to improve how defenders prioritize and interpret security evidence. The strongest practical case rests on layered defense, realistic validation, human accountability, controlled incident response and verified recovery. An organization should adopt AI assistance only when it can measure improvement against its own security objectives and preserve resilient protection when the model makes a mistake.</p>
+<!-- PAGE -->
+<h2 id="references">References</h2>
+<p>[1] Nyamema, G. (2023, April 28). WHAT A.I WILL DO FOR COMPUTER VIRUSES AND WORMS AND SPYWARE?…. LinkedIn. <a href="https://www.linkedin.com/pulse/what-ai-do-computer-viruses-worms-spyware-george-nyamema" class="uri">https://www.linkedin.com/pulse/what-ai-do-computer-viruses-worms-spyware-george-nyamema</a></p>
+<p>[2] Souppaya, M., &amp; Scarfone, K. (2013). Guide to Malware Incident Prevention and Handling for Desktops and Laptops. NIST SP 800-83 Rev. 1. <a href="https://csrc.nist.gov/pubs/sp/800/83/r1/final" class="uri">https://csrc.nist.gov/pubs/sp/800/83/r1/final</a></p>
+<p>[3] Anderson, H. S., &amp; Roth, P. (2018). EMBER: An Open Dataset for Training Static PE Malware Machine Learning Models. arXiv:1804.04637. <a href="https://arxiv.org/abs/1804.04637" class="uri">https://arxiv.org/abs/1804.04637</a></p>
+<p>[4] Axelsson, S. (2000). The Base-Rate Fallacy and the Difficulty of Intrusion Detection. ACM Transactions on Information and System Security, 3(3), 186–205. <a href="https://doi.org/10.1145/357830.357849" class="uri">https://doi.org/10.1145/357830.357849</a></p>
+<p>[5] Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J., &amp; Cavallaro, L. (2019). TESSERACT: Eliminating Experimental Bias in Malware Classification across Space and Time. 28th USENIX Security Symposium. <a href="https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury" class="uri">https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury</a></p>
+<p>[6] National Institute of Standards and Technology. (2024). The NIST Cybersecurity Framework (CSF) 2.0. NIST CSWP 29. <a href="https://doi.org/10.6028/NIST.CSWP.29" class="uri">https://doi.org/10.6028/NIST.CSWP.29</a></p>
+<p>[7] National Institute of Standards and Technology. (2025). Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile. NIST SP 800-61 Rev. 3. <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" class="uri">https://csrc.nist.gov/pubs/sp/800/61/r3/final</a></p>
+<p>[8] National Institute of Standards and Technology. (2025). Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations. NIST AI 100-2 E2025. <a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" class="uri">https://csrc.nist.gov/pubs/ai/100/2/e2025/final</a></p>
+<p>[9] National Institute of Standards and Technology. (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <a href="https://doi.org/10.6028/NIST.AI.100-1" class="uri">https://doi.org/10.6028/NIST.AI.100-1</a></p>
+<p>[10] National Institute of Standards and Technology. (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <a href="https://doi.org/10.6028/NIST.AI.600-1" class="uri">https://doi.org/10.6028/NIST.AI.600-1</a></p>
+<p>[11] National Cyber Security Centre &amp; Cybersecurity and Infrastructure Security Agency. (2023). Guidelines for secure AI system development. <a href="https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development" class="uri">https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development</a></p>
+<p><strong>Citation note:</strong> This expanded edition is distinct from the original 2023 LinkedIn commentary. It is a defense-oriented narrative literature review and proposed evaluation framework, not a security product assessment or a peer-reviewed empirical study.</p>
+<p><strong>Data and code availability:</strong> The worked example in Section 3 is reproducible directly from its stated hypothetical counts. No real malware samples, telemetry, software implementation or personal data were used.</p>
+
+</div>
+<section class="download-band" aria-labelledby="repro-title"><h2 id="repro-title">Full report and manuscript</h2>
+<p>The full report and its Markdown source are freely available. The PDF contains searchable text.</p>
+<div class="actions"><a class="button" href="report.pdf" type="application/pdf">Read or download PDF</a><a href="manuscript.md">Markdown source</a></div></section>
+<p><a href="/research/">← All research reports</a></p></article></main>
+<footer class="shell"><p>© 2026 George Alfred Nyamema · Independent technical research · <a href="/privacy.html">Privacy</a></p></footer>
+</body>
+</html>

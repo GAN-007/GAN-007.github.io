@@ -107,10 +107,10 @@ try {
     await r.getByRole('link',{name:/Explore research reports/}).click();
     check(r.url().endsWith('/research/'),'research index navigation failed');
     check(await r.getByRole('heading',{level:1,name:'Research & technical reports'}).isVisible(),'research index heading absent');
-    check(await r.locator('.report-card').count()===2,'research index does not contain two reports');
+    check(await r.locator('.report-card').count()===8,'research index does not contain eight reports');
     check(await r.locator('.note').innerText()==="These are self-published independent technical reports, not peer-reviewed papers or institutional dissertations. Each article describes its evidence, methodology and limitations.",'research index overview mismatches approved text');
     check(!(await r.locator('.note').innerText()).includes('AI drafting assistance'),'research index overview contains article-only disclosure');
-    for (const slug of ['evidence-gated-autonomy','beyond-green-builds']) {
+    for (const slug of ['evidence-gated-autonomy', 'beyond-green-builds', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {
       await r.locator('.report-card h2 a[href="/research/'+slug+'/"]').click();
       check(r.url().endsWith('/research/'+slug+'/'),'canonical research page navigation failed');
       const title=await r.locator('h1').innerText();
@@ -125,9 +125,22 @@ try {
       check(await r.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'research horizontal overflow '+width);
       const pdf = await r.request.get(origin+'/research/'+slug+'/report.pdf');
       check(pdf.ok()&&(await pdf.body()).subarray(0,5).toString()==='%PDF-','research PDF invalid');
-      const zip = await r.request.get(origin+'/research/'+slug+'/reproducibility.zip');
-      check(zip.ok()&&(await zip.body()).subarray(0,2).toString()==='PK','reproducibility ZIP invalid');
-      check(await r.locator('.prose').getByText(/AI assistance|AI-assisted|AI drafting assistance/).count()>0,'AI disclosure absent');
+      const zipReports=['evidence-gated-autonomy','beyond-green-builds','ai-financial-market-analysis'];
+      if (zipReports.includes(slug)) {
+        const zip = await r.request.get(origin+'/research/'+slug+'/reproducibility.zip');
+        check(zip.ok()&&(await zip.body()).subarray(0,2).toString()==='PK','reproducibility ZIP invalid');
+      } else {
+        check(await r.locator('a[href="reproducibility.zip"]').count()===0,'unexpected reproducibility ZIP link for qualitative report');
+      }
+      const originalDates={'web-navigation':'2023-01-23','trustworthy-business-intelligence':'2023-02-15','computing-history':'2023-02-22','defensive-ai-cybersecurity':'2023-04-28','ai-financial-market-analysis':'2023-04-29','inventory-finance':'2026-11-24'};
+      if (originalDates[slug]) {
+        check(await r.locator('.original-publication time').getAttribute('datetime')===originalDates[slug],'original publication date missing or changed');
+        check((await r.locator('.original-publication a').getAttribute('href')).startsWith('https://www.linkedin.com/'),'original article link missing');
+        check(await r.locator('.byline time[datetime="2026-12-31"]').count()===1,'distinct expanded edition date absent');
+        check(!(await r.locator('article').innerText()).match(/author review copy|draft prepared for author review|draft for author review/ig),'stale draft label');
+      }
+      check((await r.locator('#abstract + p').innerText()).length>200,'full abstract missing');
+      check(await r.locator('.prose').getByText(/AI assistance|AI-assisted|AI drafting assistance/i).count()>0,'AI disclosure absent');
       await r.getByRole('link',{name:/All research reports/}).click();
     }
     await ctx.close();
@@ -135,7 +148,7 @@ try {
   // All local pages, anchor targets, assets, CV and safe intercepted form submission.
   const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
   const localLinks=new Set();
-  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/']) {
+  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
     await page.goto(origin+'/'+file);
     for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
       const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
@@ -165,13 +178,14 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v6')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v7')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
   await assertAnchor(swPage,swPage.getByRole('link',{name:/View My Work/}),'projects');
   await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
   await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
+  for (const slug of ['web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {await swPage.goto(origin+'/research/'+slug+'/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline expanded report broken: '+slug);}
   await swPage.goto(origin+'/ops-intelligence-demo.html');check(await swPage.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'offline work sample broken');
   await swContext.close();
   console.log(`PASS: ${assertions} assertions across browser journeys (no actual contact email sent).`);
