@@ -50,6 +50,10 @@ try {
     check(await page.locator('.portrait img').evaluate(img=>img.complete&&img.naturalWidth>0),'portrait not loaded '+width);
     await assertAnchor(page,page.getByRole('link',{name:/View My Work/}),'projects');
     check(await page.locator('#featured article').count()>=6,'featured projects absent');
+    check(await page.locator('#flagships .flagship-card').count()===4,'flagship cards missing');
+    check(await page.locator('#flagships .flagship-status').count()===4,'verification status missing');
+    check(await page.locator('#flagships .flagship-card').evaluateAll(cards=>cards.every(card=>Boolean(document.getElementById(card.getAttribute('aria-labelledby')))&&card.querySelector('.flagship-scope')&&card.querySelector('dl'))),'flagship accessible labels and scoped evidence missing');
+    check(await page.locator('#research .flagship-research article').count()===3,'research reproduction downloads absent');
     check(await page.locator('#repos article').count()===18,'first page not limited');
     await page.locator('#repoMore').click();
     check(await page.locator('#repos article').count()===25,'show more or public filter failed');
@@ -96,6 +100,11 @@ try {
   const n=await nojs.newPage();await n.goto(origin+'/index.html');
   await assertAnchor(n,n.getByRole('link',{name:/View My Work/}),'projects');
   check(await n.locator('#featured article').count()===6,'no-JS featured projects missing');
+  check(await n.locator('#flagships .flagship-card').count()===4,'no-JS flagship evidence missing');
+  const firstFlagshipId=await n.locator('#flagships .flagship-card').first().getAttribute('id');
+  await n.goto(origin+'/index.html#'+firstFlagshipId);
+  check(await n.locator('#'+firstFlagshipId).isVisible(),'direct flagship deep link unavailable');
+  check(await n.locator('#research .flagship-research a[download]').count()===3,'no-JS research artifact downloads missing');
   check(await n.locator('#mobile a[href="#contact"]').isVisible(),'no-JS navigation hidden');
   await n.locator('a[href="ops-intelligence-demo.html"]').click();check(await n.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'case study navigation failed');
   await n.getByRole('link',{name:/Back to portfolio work/}).click();check(n.url().endsWith('#projects'),'case study back link failed');
@@ -155,10 +164,43 @@ try {
     }
     await ctx.close();
   }
+  // The public evaluation explorer is a read-only snapshot, not a hosted RAG backend.
+  for (const width of [1440,390,320]) {
+    const ec=await contextWith({viewport:{width,height:900},reducedMotion:'reduce'});
+    const ep=await ec.newPage();
+    const externalRequests=[];
+    ep.on('request',request=>{if(new URL(request.url()).origin!==origin)externalRequests.push(request.url())});
+    await ep.goto(origin+'/flagships/document-intelligence/evaluation/');
+    check(await ep.getByRole('heading',{name:/Evaluation Explorer/}).isVisible(),'evaluation explorer missing');
+    check(await ep.locator('#rows article').count()===200,'evaluation explorer traces missing');
+    check(await ep.locator('#count').innerText()==='200 of 200 recorded cases','evaluation count incorrect');
+    await ep.locator('#category').selectOption('miss');
+    check(await ep.locator('#rows article').count()===10,'false abstention filter incorrect');
+    await ep.locator('#category').selectOption('');
+    await ep.locator('#search').fill('no-such-query-fixture');
+    check(await ep.locator('#rows article').count()===0,'evaluation search incorrect');
+    check(await ep.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'evaluation explorer horizontal overflow '+width);
+    check(externalRequests.length===0,'evaluation explorer loaded external network resources');
+    await ep.getByRole('link',{name:/Back to flagship evidence/}).click();
+    check(ep.url().endsWith('#flagship-ai-document-assistant'),'evaluation explorer back navigation failed');
+    const bp=await ec.newPage();
+    const bankExternal=[];
+    bp.on('request',request=>{if(new URL(request.url()).origin!==origin)bankExternal.push(request.url())});
+    await bp.goto(origin+'/flagships/fintech-risk/evaluation/');
+    check(await bp.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'bank snapshot missing');
+    check(await bp.getByText('SYNTHETIC BENCHMARK ONLY.').isVisible(),'bank synthetic scope missing');
+    check(await bp.getByText(/npm audit failed/).isVisible(),'bank release limitation missing');
+    check(await bp.locator('script').count()===0,'bank snapshot not static');
+    check(await bp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'bank snapshot horizontal overflow '+width);
+    check(bankExternal.length===0,'bank snapshot loaded external resources');
+    await bp.getByRole('link',{name:/Back to flagship evidence/}).click();
+    check(bp.url().endsWith('#flagship-bank-now'),'bank snapshot back navigation failed');
+    await ec.close();
+  }
   // All local pages, anchor targets, assets, CV and safe intercepted form submission.
   const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
   const localLinks=new Set();
-  for (const file of ['index.html','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
+  for (const file of ['index.html','flagships/document-intelligence/evaluation/','flagships/fintech-risk/evaluation/','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
     await page.goto(origin+'/'+file);
     for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
       const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
@@ -188,11 +230,14 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v8')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v9')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
   await assertAnchor(swPage,swPage.getByRole('link',{name:/View My Work/}),'projects');
+  check(await swPage.locator('#flagships .flagship-card').count()===4,'offline flagship evidence missing');
+  await swPage.goto(origin+'/flagships/document-intelligence/evaluation/');check(await swPage.locator('#rows article').count()===200,'offline evaluation explorer broken');
+  await swPage.goto(origin+'/flagships/fintech-risk/evaluation/');check(await swPage.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'offline bank snapshot broken');
   await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
   await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
   for (const slug of ['web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {await swPage.goto(origin+'/research/'+slug+'/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline expanded report broken: '+slug);}

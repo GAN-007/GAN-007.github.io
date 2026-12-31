@@ -5,6 +5,11 @@ import { repoCache } from '../assets/js/repo-cache.mjs';
 
 const requiredFiles = [
   'index.html',
+  'assets/data/flagships.json',
+  'flagships/document-intelligence/evaluation/index.html',
+  'flagships/fintech-risk/evaluation/index.html',
+  'scripts/flagship-evidence.mjs',
+  'scripts/flagship-evidence.test.mjs',
   'cv.html',
   'assets/css/styles.css',
   'assets/js/app.mjs',
@@ -31,6 +36,8 @@ for (const file of ['assets/js/app.mjs', 'assets/js/repo-cache.mjs', 'assets/js/
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 
+execFileSync(process.execPath, ['scripts/flagship-evidence.mjs', '--check'], { stdio: 'inherit' });
+
 const index = await readFile('index.html', 'utf8');
 const app = await readFile('assets/js/app.mjs', 'utf8');
 const cv = await readFile('cv.html', 'utf8');
@@ -38,6 +45,11 @@ const manifest = JSON.parse(await readFile('site.webmanifest', 'utf8'));
 const sitemap = await readFile('sitemap.xml', 'utf8');
 const serviceWorker = await readFile('sw.js', 'utf8');
 const pdf = await readFile('assets/docs/George_Alfred_Nyamema_CV.pdf');
+const explorer=await readFile('flagships/document-intelligence/evaluation/index.html','utf8');
+const traceMatch=explorer.match(/<script type="application\/json" id="benchmark">([\s\S]+?)<\/script>/);
+const traces=traceMatch?JSON.parse(traceMatch[1]):[];
+const bankExplorer=await readFile('flagships/fintech-risk/evaluation/index.html','utf8');
+
 
 const assertions = [
   [index.includes('<h3>FullStack Development</h3>'), 'FullStack Development heading is missing'],
@@ -53,6 +65,11 @@ const assertions = [
   [serviceWorker.includes('thank-you.html'), 'Thank-you page is not cached'],
   [repoCache.every(repo => repo.private === false && repo.visibility === 'public'), 'Repository cache contains an entry that is not explicitly public'],
   [app.includes('api.github.com/users/GAN-007/repos') && app.includes('filter(isPublicRepo)'), 'Public-only GitHub repository filtering is missing'],
+  [index.includes('id="flagships"') && (index.match(/<article id="flagship-/g)||[]).length===4, 'Reviewed flagship evidence is missing or incomplete'],
+  [index.includes('class="flagship-research"') && (index.match(/href="\/research\/[^"]+\/reproducibility\.zip" download/g)||[]).length===3, 'Homepage research reproduction links incomplete'],
+  [traces.length===200 && new Set(traces.map(t=>t.id)).size===200 && traces.filter(t=>t.status_correct).length===190 && traces.reduce((n,t)=>n+t.citation_count,0)===160 && traces.every(t=>!t.cross_tenant_leak), 'RAG explorer traces mismatch published 200-query evidence'],
+  [explorer.includes("connect-src 'none'") && !/fetch\s*\(|XMLHttpRequest|WebSocket\s*\(|navigator\.sendBeacon/.test(explorer), 'RAG explorer must remain static and network-isolated'],
+  [bankExplorer.includes('0a3b5531d3fc5806a3bcfa7fd972394af35c3ccb11e4c0a1315638c0951e50be') && bankExplorer.includes('SYNTHETIC BENCHMARK ONLY') && bankExplorer.includes('npm audit failed') && bankExplorer.includes("connect-src 'none'") && !/<script\b/i.test(bankExplorer), 'Bank snapshot provenance, release limitations or static isolation missing'],
   [pdf.subarray(0, 5).toString() === '%PDF-', 'CV download is not a PDF']
 ];
 

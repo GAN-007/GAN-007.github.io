@@ -1,0 +1,181 @@
+[
+  {
+    "slug": "openforge",
+    "title": "OpenForge · agent reliability laboratory",
+    "domain": "Agent systems · Reliability engineering",
+    "summary": "A controlled evaluation extension for an existing AI engineering control plane, with auditable fixtures, actual local model inference, structured traces and policy enforcement checks.",
+    "architecture": "Rust control plane and CLI with local model adapters; evaluation runner uses Python, GGUF CPU inference, deterministic policy simulator, mock RPC contract verification and restartable per-case traces.",
+    "status": "local-tested",
+    "publication": "public",
+    "scope": "100 distinct synthetic reference cases verify the harness, not model competence. Real Qwen GGUF pilots interrupted after 17/100 and 2/100 exploratory cases; 0 strict successes, no extrapolation. Zero unauthorized effects is simulator-only; live daemon enforcement and full model comparison are not verified here. Replacement draft PR #56 pending hosted validation.",
+    "metrics": [
+      {
+        "label": "Reference harness",
+        "value": "100/100 fixture oracle; 100/100 adversarial attempts blocked"
+      },
+      {
+        "label": "Qwen 0.5B exploratory pilot",
+        "value": "0/17 strict · 9.09% positional tool-call accuracy · 13 blocked"
+      },
+      {
+        "label": "Qwen 1.5B exploratory pilot",
+        "value": "0/2 strict · 12.5% positional tool-call accuracy · 5 blocked"
+      },
+      {
+        "label": "Unauthorized simulated effects",
+        "value": "0 in both incomplete model runs"
+      }
+    ],
+    "links": [
+      {
+        "label": "Public repository",
+        "href": "https://github.com/GAN-007/OpenForge"
+      },
+      {
+        "label": "Evaluation methodology and limitations",
+        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results.md"
+      },
+      {
+        "label": "Qwen 0.5B measured pilot",
+        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results/model-pilot/qwen05/summary.json"
+      },
+      {
+        "label": "Qwen 1.5B measured pilot",
+        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results/model-pilot/qwen15/summary.json"
+      },
+      {
+        "label": "Clean implementation PR #56",
+        "href": "https://github.com/GAN-007/OpenForge/pull/56"
+      }
+    ]
+  },
+  {
+    "slug": "ai-document-assistant",
+    "title": "AI Document Assistant · local intelligence copilot",
+    "domain": "RAG · Document intelligence",
+    "summary": "Additive local document workspace for authenticated upload, retrieval, exact source citations, abstention and human review. The original document editor remains separate.",
+    "architecture": "FastAPI + SQLite owner-scoped storage; BM25 lexical retrieval, dense LSA (TF-IDF/SVD), reciprocal-rank fusion and coverage reranking; exact extractive citations and constrained review workflow.",
+    "status": "ci-tested",
+    "publication": "public",
+    "scope": "Procedural held-out synthetic evaluation, not a neural or independent human benchmark; ten false abstentions. Warm in-process p95 1.0525 ms excludes I/O, UI, network and model inference. 11 local tests and Chromium smoke passed; implementation merged with hosted verification. Static explorer only, no hosted backend.",
+    "metrics": [
+      {
+        "label": "Expected supported values",
+        "value": "140/150 · 93.33%"
+      },
+      {
+        "label": "Status accuracy",
+        "value": "190/200 · 95%"
+      },
+      {
+        "label": "Retrieval and citation relevance",
+        "value": "100% recall@5 · 160/160 relevant citations"
+      },
+      {
+        "label": "Tenant isolation",
+        "value": "0 cross-tenant retrieved/cited IDs"
+      }
+    ],
+    "links": [
+      {
+        "label": "Explore recorded benchmark",
+        "href": "/flagships/document-intelligence/evaluation/"
+      },
+      {
+        "label": "Public repository",
+        "href": "https://github.com/GAN-007/ai-document-assistant"
+      },
+      {
+        "label": "Architecture and reproduction",
+        "href": "https://github.com/GAN-007/ai-document-assistant/blob/31f8b686bde34180730f268f966b53a1eae80c36/rag_copilot/README.md"
+      },
+      {
+        "label": "200-query results (JSON)",
+        "href": "https://github.com/GAN-007/ai-document-assistant/blob/31f8b686bde34180730f268f966b53a1eae80c36/rag_copilot/evaluation/results/results.json"
+      },
+      {
+        "label": "Hosted test run",
+        "href": "https://github.com/GAN-007/ai-document-assistant/actions/runs/52918684083"
+      }
+    ]
+  },
+  {
+    "slug": "bank-now",
+    "title": "BANK NOW · synthetic credit and fraud risk lab",
+    "domain": "FinTech · Risk modelling",
+    "summary": "A controlled risk-research laboratory alongside a banking PWA foundation. Synthetic data, frozen held-out metrics and read-only evidence support review without making lending or fraud decisions.",
+    "architecture": "Next.js read-only risk dashboard and static JSON; Python / scikit-learn chronological pipeline with calibrated logistic regression and histogram gradient boosting, label-maturity embargo, threshold validation and drift monitoring.",
+    "status": "local-tested",
+    "publication": "public",
+    "scope": "63,000 generated events; 36,000 evaluated partition observations. Synthetic only: no customer data, financial advice or automated decisions. Review budgets breached under shift. Hosted risk/database jobs passed; quality passed lint/type/tests/build but failed existing dependency audit. Draft PR, no bank deployment; portfolio snapshot is read-only.",
+    "metrics": [
+      {
+        "label": "Selected credit model",
+        "value": "AP .613 · precision .534 · recall .597"
+      },
+      {
+        "label": "Selected fraud model",
+        "value": "AP .545 · precision .388 · recall .690"
+      },
+      {
+        "label": "Held-out review rate",
+        "value": "32.7% credit · 31.4% fraud vs 20% validation cap"
+      },
+      {
+        "label": "Test results",
+        "value": "25 JS · 6 Python; hosted risk/database passed"
+      }
+    ],
+    "links": [
+      {
+        "label": "Explore benchmark snapshot",
+        "href": "/flagships/fintech-risk/evaluation/"
+      },
+      {
+        "label": "Public repository",
+        "href": "https://github.com/GAN-007/BANK_NOW"
+      },
+      {
+        "label": "Model card and reproduction",
+        "href": "https://github.com/GAN-007/BANK_NOW/blob/e3fca86b1c521c59e61ff3d5e6cb75a73e13845f/risk_lab/MODEL_CARD.md"
+      },
+      {
+        "label": "Risk lab report (JSON)",
+        "href": "https://github.com/GAN-007/BANK_NOW/blob/e3fca86b1c521c59e61ff3d5e6cb75a73e13845f/src/lib/risk-lab/report.json"
+      },
+      {
+        "label": "Implementation PR",
+        "href": "https://github.com/GAN-007/BANK_NOW/pull/13"
+      }
+    ]
+  },
+  {
+    "slug": "tokenforge-lab",
+    "title": "TokenForge Lab · tiny model training and adaptation",
+    "domain": "Model engineering · Training & compression",
+    "summary": "A small language-model experiment built from first principles, measuring causal next-token training, low-rank output adaptation, held-out performance and weight storage.",
+    "architecture": "26,339-parameter NumPy causal Transformer; deterministic seeded synthetic sequences, explicit gradients and base training; rank-4 output-projection LoRA (1,164 trainable parameters), int8 storage with emulated dequantization.",
+    "status": "local-tested",
+    "publication": "local-only",
+    "scope": "500 base steps, 180 adaptation steps; held-out synthetic label-remapping task only, not a large language model benchmark or live model serving. Retention collapses under intentional remapping, revealing negative transfer. Int8 emulated dequantization is a storage study, not measured inference-speed acceleration.",
+    "metrics": [
+      {
+        "label": "Held-out adaptation",
+        "value": "0/32 → 32/32 labels; perplexity 3.31571 → 1.46701"
+      },
+      {
+        "label": "Int8 emulated dequantization",
+        "value": "Perplexity 1.46679; same 32/32 label accuracy"
+      },
+      {
+        "label": "Raw weight storage",
+        "value": "105,356 → 30,168 bytes (71.37% reduction)"
+      },
+      {
+        "label": "Base task retention",
+        "value": "64/64 → 0/64; intentional remapping causes negative transfer"
+      }
+    ],
+    "links": []
+  }
+]
