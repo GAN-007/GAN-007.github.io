@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { access, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -8,6 +9,8 @@ const requiredFiles = [
   'assets/data/flagships.json',
   'flagships/document-intelligence/evaluation/index.html',
   'flagships/fintech-risk/evaluation/index.html',
+  'flagships/tokenforge/evaluation/index.html',
+  'flagships/tokenforge/evaluation/tokenforge-reproducibility.zip',
   'scripts/flagship-evidence.mjs',
   'scripts/flagship-evidence.test.mjs',
   'cv.html',
@@ -49,6 +52,8 @@ const explorer=await readFile('flagships/document-intelligence/evaluation/index.
 const traceMatch=explorer.match(/<script type="application\/json" id="benchmark">([\s\S]+?)<\/script>/);
 const traces=traceMatch?JSON.parse(traceMatch[1]):[];
 const bankExplorer=await readFile('flagships/fintech-risk/evaluation/index.html','utf8');
+const tokenExplorer=await readFile('flagships/tokenforge/evaluation/index.html','utf8');
+const tokenZip=await readFile('flagships/tokenforge/evaluation/tokenforge-reproducibility.zip');
 
 
 const assertions = [
@@ -70,6 +75,8 @@ const assertions = [
   [traces.length===200 && new Set(traces.map(t=>t.id)).size===200 && traces.filter(t=>t.status_correct).length===190 && traces.reduce((n,t)=>n+t.citation_count,0)===160 && traces.every(t=>!t.cross_tenant_leak), 'RAG explorer traces mismatch published 200-query evidence'],
   [explorer.includes("connect-src 'none'") && !/fetch\s*\(|XMLHttpRequest|WebSocket\s*\(|navigator\.sendBeacon/.test(explorer), 'RAG explorer must remain static and network-isolated'],
   [bankExplorer.includes('0a3b5531d3fc5806a3bcfa7fd972394af35c3ccb11e4c0a1315638c0951e50be') && bankExplorer.includes('SYNTHETIC BENCHMARK ONLY') && bankExplorer.includes('npm audit failed') && bankExplorer.includes("connect-src 'none'") && !/<script\b/i.test(bankExplorer), 'Bank snapshot provenance, release limitations or static isolation missing'],
+  [createHash('sha256').update(tokenZip).digest('hex')==='b37f0e3e419c834a9ca6c67771d6d9374f20969cb904fc8b43840e2d5ac96223', 'TokenForge reproduction package hash mismatch'],
+  [tokenExplorer.includes('tokenforge-reproducibility.zip') && tokenExplorer.includes("connect-src 'none'") && !/<(?:script|form|iframe)\b/i.test(tokenExplorer), 'TokenForge benchmark must remain static, downloadable and without external execution'],
   [pdf.subarray(0, 5).toString() === '%PDF-', 'CV download is not a PDF']
 ];
 

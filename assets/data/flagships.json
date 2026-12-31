@@ -5,9 +5,9 @@
     "domain": "Agent systems · Reliability engineering",
     "summary": "A controlled evaluation extension for an existing AI engineering control plane, with auditable fixtures, actual local model inference, structured traces and policy enforcement checks.",
     "architecture": "Rust control plane and CLI with local model adapters; evaluation runner uses Python, GGUF CPU inference, deterministic policy simulator, mock RPC contract verification and restartable per-case traces.",
-    "status": "local-tested",
+    "status": "ci-tested",
     "publication": "public",
-    "scope": "100 distinct synthetic reference cases verify the harness, not model competence. Real Qwen GGUF pilots interrupted after 17/100 and 2/100 exploratory cases; 0 strict successes, no extrapolation. Zero unauthorized effects is simulator-only; live daemon enforcement and full model comparison are not verified here. Replacement draft PR #56 pending hosted validation.",
+    "scope": "100 distinct synthetic reference cases verify the harness, not model competence. Real Qwen GGUF pilots interrupted after 17/100 and 2/100 exploratory cases; 0 strict successes, no extrapolation. Zero unauthorized effects is simulator-only; full model comparison and live-daemon policy behavior remain unverified. Framework merged via PR #56 with hosted CI/security success.",
     "metrics": [
       {
         "label": "Reference harness",
@@ -33,18 +33,18 @@
       },
       {
         "label": "Evaluation methodology and limitations",
-        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results.md"
+        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results.md"
       },
       {
         "label": "Qwen 0.5B measured pilot",
-        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results/model-pilot/qwen05/summary.json"
+        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results/model-pilot/qwen05/summary.json"
       },
       {
         "label": "Qwen 1.5B measured pilot",
-        "href": "https://github.com/GAN-007/OpenForge/blob/d759d72750947827330909baaf99cd7b47209678/docs/evaluation-lab-results/model-pilot/qwen15/summary.json"
+        "href": "https://github.com/GAN-007/OpenForge/blob/2828ea1f440061bb1ebe0af69da6a52445280f62/docs/evaluation-lab-results/model-pilot/qwen15/summary.json"
       },
       {
-        "label": "Clean implementation PR #56",
+        "label": "Merged framework PR #56",
         "href": "https://github.com/GAN-007/OpenForge/pull/56"
       }
     ]
@@ -155,9 +155,9 @@
     "domain": "Model engineering · Training & compression",
     "summary": "A small language-model experiment built from first principles, measuring causal next-token training, low-rank output adaptation, held-out performance and weight storage.",
     "architecture": "26,339-parameter NumPy causal Transformer; deterministic seeded synthetic sequences, explicit gradients and base training; rank-4 output-projection LoRA (1,164 trainable parameters), int8 storage with emulated dequantization.",
-    "status": "local-tested",
-    "publication": "local-only",
-    "scope": "500 base steps, 180 adaptation steps; held-out synthetic label-remapping task only, not a large language model benchmark or live model serving. Retention collapses under intentional remapping, revealing negative transfer. Int8 emulated dequantization is a storage study, not measured inference-speed acceleration.",
+    "status": "ci-tested",
+    "publication": "public",
+    "scope": "500 base steps, 180 adaptation steps. Held-out synthetic label-remapping, not a large-language-model benchmark. Negative transfer from intentional remapping is disclosed. Int8 emulated dequantization measures storage, not speed. Five tests and two same-environment reproductions matched checkpoint/data/loss hashes and scores. Downloadable original source and artifacts; public source merged via PR #1 with hosted CI success.",
     "metrics": [
       {
         "label": "Held-out adaptation",
@@ -176,6 +176,31 @@
         "value": "64/64 → 0/64; intentional remapping causes negative transfer"
       }
     ],
-    "links": []
+    "links": [
+      {
+        "label": "Inspect benchmark and limitations",
+        "href": "/flagships/tokenforge/evaluation/"
+      },
+      {
+        "label": "Source and reproduction ZIP (SHA-verified)",
+        "href": "/flagships/tokenforge/evaluation/tokenforge-reproducibility.zip"
+      },
+      {
+        "label": "Public repository",
+        "href": "https://github.com/GAN-007/TokenForge-Lab"
+      },
+      {
+        "label": "Reproduction instructions",
+        "href": "https://github.com/GAN-007/TokenForge-Lab/blob/7226f1d0ae2eedb55602b254493c77cf4c63856a/README.md"
+      },
+      {
+        "label": "Measured results (JSON)",
+        "href": "https://github.com/GAN-007/TokenForge-Lab/blob/7226f1d0ae2eedb55602b254493c77cf4c63856a/artifacts/metrics.json"
+      },
+      {
+        "label": "Hosted verification",
+        "href": "https://github.com/GAN-007/TokenForge-Lab/actions/runs/52919954506"
+      }
+    ]
   }
 ]

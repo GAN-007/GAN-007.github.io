@@ -195,12 +195,25 @@ try {
     check(bankExternal.length===0,'bank snapshot loaded external resources');
     await bp.getByRole('link',{name:/Back to flagship evidence/}).click();
     check(bp.url().endsWith('#flagship-bank-now'),'bank snapshot back navigation failed');
+    const tp=await ec.newPage();
+    const tokenExternal=[];
+    tp.on('request',request=>{if(!request.url().startsWith('data:')&&new URL(request.url()).origin!==origin)tokenExternal.push(request.url())});
+    await tp.goto(origin+'/flagships/tokenforge/evaluation/');
+    check(await tp.getByRole('heading',{name:'TokenForge Lab',exact:true}).isVisible(),'TokenForge benchmark missing');
+    check(await tp.getByRole('heading',{name:'Independent reproduction'}).isVisible(),'TokenForge reproduction method missing');
+    check(await tp.locator('a[href="tokenforge-reproducibility.zip"]').count()===1,'TokenForge reproduction archive link missing');
+    check(await tp.locator('img').evaluateAll(imgs=>imgs.length>0&&imgs.every(img=>img.complete&&img.naturalWidth>0)),'TokenForge loss curve missing');
+    check(await tp.locator('script,form').count()===0,'TokenForge snapshot not static');
+    check(await tp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'TokenForge benchmark horizontal overflow '+width);
+    check(tokenExternal.length===0,'TokenForge benchmark loaded external resources');
+    await tp.getByRole('link',{name:/Back to flagship evidence/}).click();
+    check(tp.url().endsWith('#flagship-tokenforge-lab'),'TokenForge back navigation failed');
     await ec.close();
   }
   // All local pages, anchor targets, assets, CV and safe intercepted form submission.
   const c=await contextWith();const page=await c.newPage();await page.goto(origin+'/');
   const localLinks=new Set();
-  for (const file of ['index.html','flagships/document-intelligence/evaluation/','flagships/fintech-risk/evaluation/','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
+  for (const file of ['index.html','flagships/document-intelligence/evaluation/','flagships/fintech-risk/evaluation/','flagships/tokenforge/evaluation/','cv.html','services.html','operations-diagnostic.html','ops-intelligence-demo.html','credit-intelligence-sample.html','privacy.html','thank-you.html','research/','research/evidence-gated-autonomy/','research/beyond-green-builds/','research/web-navigation/','research/trustworthy-business-intelligence/','research/computing-history/','research/defensive-ai-cybersecurity/','research/inventory-finance/','research/ai-financial-market-analysis/']) {
     await page.goto(origin+'/'+file);
     for (const raw of await page.locator('a[href],img[src],script[src],link[href]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')||x.getAttribute('src')).filter(Boolean))) {
       const link=new URL(raw,page.url()); if(link.origin!==new URL(origin).origin)continue;
@@ -238,6 +251,7 @@ try {
   check(await swPage.locator('#flagships .flagship-card').count()===4,'offline flagship evidence missing');
   await swPage.goto(origin+'/flagships/document-intelligence/evaluation/');check(await swPage.locator('#rows article').count()===200,'offline evaluation explorer broken');
   await swPage.goto(origin+'/flagships/fintech-risk/evaluation/');check(await swPage.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'offline bank snapshot broken');
+  await swPage.goto(origin+'/flagships/tokenforge/evaluation/');check(await swPage.getByRole('heading',{name:'TokenForge Lab',exact:true}).isVisible(),'offline TokenForge benchmark broken');
   await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
   await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
   for (const slug of ['web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {await swPage.goto(origin+'/research/'+slug+'/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline expanded report broken: '+slug);}
