@@ -121,12 +121,17 @@ try {
     check(!(await r.locator('.note').innerText()).includes('AI drafting assistance'),'research index overview contains article-only disclosure');
     for (const slug of ['ai-2026', 'evidence-gated-autonomy', 'beyond-green-builds', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {
       const originalDates={'web-navigation':'2023-01-23','trustworthy-business-intelligence':'2023-02-15','computing-history':'2023-02-22','defensive-ai-cybersecurity':'2023-04-28','ai-financial-market-analysis':'2023-04-29','inventory-finance':'2026-11-24'};
+      const archivedDois = {'evidence-gated-autonomy':'25836972','beyond-green-builds':'25837005','web-navigation':'25837041','trustworthy-business-intelligence':'25837057','computing-history':'25837072','defensive-ai-cybersecurity':'25837076','ai-financial-market-analysis':'25837097','inventory-finance':'25837105'};
+      const doi=archivedDois[slug] ? '10.5281/zenodo.'+archivedDois[slug] : null;
       const card=r.locator('.report-card').filter({has:r.locator('h2 a[href="/research/'+slug+'/"]')});
       check(await card.locator('.meta time').count()===1,'card must have exactly one visible date');
       check(await card.locator('.meta time').getAttribute('datetime')===(originalDates[slug]||'2026-12-31'),'card date incorrect');
       const metaText=await card.locator('.meta').innerText();
       check(!/Original|Expanded/.test(metaText),'card contains prominent provenance labels');
       if(originalDates[slug]) check(metaText.endsWith('· LinkedIn'),'LinkedIn date source missing in card');
+      const cardArchive=card.locator('a.archive-doi');
+      check(await cardArchive.count()===(doi?1:0),'archive link count incorrect on card: '+slug);
+      if(doi) check(await cardArchive.getAttribute('href')==='https://doi.org/'+doi,'wrong card DOI: '+slug);
       await r.locator('.report-card h2 a[href="/research/'+slug+'/"]').click();
       check(r.url().endsWith('/research/'+slug+'/'),'canonical research page navigation failed');
       const title=await r.locator('h1').innerText();
@@ -135,6 +140,17 @@ try {
       check(await r.locator('meta[name=citation_publication_date]').getAttribute('content')==='2026/12/31','citation date absent');
       check(await r.locator('link[rel=canonical]').getAttribute('href')==='https://gan-007.github.io/research/'+slug+'/','canonical URL wrong');
       check(await r.locator('meta[name=citation_pdf_url]').getAttribute('content')==='https://gan-007.github.io/research/'+slug+'/report.pdf','citation PDF URL wrong');
+      const articleArchive=r.locator('.top-actions a.archive-doi');
+      const doiMeta=r.locator('meta[name=citation_doi]');
+      check(await articleArchive.count()===(doi?1:0),'archive link count incorrect on article: '+slug);
+      check(await doiMeta.count()===(doi?1:0),'citation DOI metadata presence incorrect: '+slug);
+      if (doi) {
+        check(await articleArchive.isVisible(),'archive link not visible');
+        check(await articleArchive.getAttribute('href')==='https://doi.org/'+doi,'archive DOI mismatch: '+slug);
+        check(await doiMeta.getAttribute('content')===doi,'citation DOI mismatch: '+slug);
+        const ld=JSON.parse(await r.locator('script[type="application/ld+json"]').textContent());
+        check(ld.identifier?.value===doi && ld.sameAs==='https://doi.org/'+doi,'structured DOI mismatch: '+slug);
+      }
       check(await r.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'abstract inaccessible');
       check(await r.getByText('Not peer-reviewed',{exact:false}).first().isVisible(),'publication status absent');
       check(await r.locator('.byline img').evaluate(i=>i.complete&&i.naturalWidth>0),'author photo unavailable');
@@ -262,7 +278,7 @@ try {
   const swPage=await swContext.newPage();await swPage.goto(origin+'/index.html');
   await swPage.evaluate(()=>navigator.serviceWorker.ready);
   await swPage.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v12')),'service worker cache unavailable');
+  check(await swPage.evaluate(async()=> (await caches.keys()).includes('gan-portfolio-v13')),'service worker cache unavailable');
   await swPage.goto(origin+'/services.html');
   await swContext.setOffline(true);await swPage.goto(origin+'/index.html');
   check(await swPage.getByRole('link',{name:/View My Work/}).isVisible(),'offline home broken');
@@ -273,7 +289,9 @@ try {
   await swPage.goto(origin+'/flagships/fintech-risk/evaluation/');check(await swPage.getByRole('heading',{name:'Explainable fintech risk laboratory'}).isVisible(),'offline bank snapshot broken');
   await swPage.goto(origin+'/flagships/tokenforge/evaluation/');check(await swPage.getByRole('heading',{name:'TokenForge Lab',exact:true}).isVisible(),'offline TokenForge benchmark broken');
   await swPage.goto(origin+'/research/');check(await swPage.getByRole('heading',{name:'Research & technical reports'}).isVisible(),'offline research index broken');
+  check(await swPage.locator('.archive-doi').count()===8,'offline research citations missing');
   await swPage.goto(origin+'/research/beyond-green-builds/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline research article broken');
+  check(await swPage.locator('.top-actions .archive-doi').getAttribute('href')==='https://doi.org/10.5281/zenodo.25837005','offline article citation missing');
   for (const slug of ['ai-2026', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {await swPage.goto(origin+'/research/'+slug+'/');check(await swPage.getByRole('heading',{name:'Abstract',exact:true}).isVisible(),'offline expanded report broken: '+slug);}
   await swPage.goto(origin+'/ops-intelligence-demo.html');check(await swPage.getByText('ILLUSTRATIVE · SYNTHETIC DATA').isVisible(),'offline work sample broken');
   await swContext.close();
