@@ -111,6 +111,13 @@ try {
     check(await r.locator('.note').innerText()==="These are self-published independent technical reports, not peer-reviewed papers or institutional dissertations. Each article describes its evidence, methodology and limitations.",'research index overview mismatches approved text');
     check(!(await r.locator('.note').innerText()).includes('AI drafting assistance'),'research index overview contains article-only disclosure');
     for (const slug of ['evidence-gated-autonomy', 'beyond-green-builds', 'web-navigation', 'trustworthy-business-intelligence', 'computing-history', 'defensive-ai-cybersecurity', 'inventory-finance', 'ai-financial-market-analysis']) {
+      const originalDates={'web-navigation':'2023-01-23','trustworthy-business-intelligence':'2023-02-15','computing-history':'2023-02-22','defensive-ai-cybersecurity':'2023-04-28','ai-financial-market-analysis':'2023-04-29','inventory-finance':'2026-11-24'};
+      const card=r.locator('.report-card').filter({has:r.locator('h2 a[href="/research/'+slug+'/"]')});
+      check(await card.locator('.meta time').count()===1,'card must have exactly one visible date');
+      check(await card.locator('.meta time').getAttribute('datetime')===(originalDates[slug]||'2026-12-31'),'card date incorrect');
+      const metaText=await card.locator('.meta').innerText();
+      check(!/Original|Expanded/.test(metaText),'card contains prominent provenance labels');
+      if(originalDates[slug]) check(metaText.endsWith('· LinkedIn'),'LinkedIn date source missing in card');
       await r.locator('.report-card h2 a[href="/research/'+slug+'/"]').click();
       check(r.url().endsWith('/research/'+slug+'/'),'canonical research page navigation failed');
       const title=await r.locator('h1').innerText();
@@ -132,11 +139,14 @@ try {
       } else {
         check(await r.locator('a[href="reproducibility.zip"]').count()===0,'unexpected reproducibility ZIP link for qualitative report');
       }
-      const originalDates={'web-navigation':'2023-01-23','trustworthy-business-intelligence':'2023-02-15','computing-history':'2023-02-22','defensive-ai-cybersecurity':'2023-04-28','ai-financial-market-analysis':'2023-04-29','inventory-finance':'2026-11-24'};
+
       if (originalDates[slug]) {
         check(await r.locator('.original-publication time').getAttribute('datetime')===originalDates[slug],'original publication date missing or changed');
         check((await r.locator('.original-publication a').getAttribute('href')).startsWith('https://www.linkedin.com/'),'original article link missing');
         check(await r.locator('.byline time[datetime="2026-12-31"]').count()===1,'distinct expanded edition date absent');
+        check((await r.locator('.original-publication').innerText()).includes('· LinkedIn'),'simple source date and LinkedIn link absent');
+        check((await r.locator('.collection-date').innerText()).startsWith('Prepared for this collection: 31 December 2026'),'accurate collection provenance absent');
+        check(!/Original LinkedIn publication:|Expanded research edition:/.test(await r.locator('.byline').innerText()),'prominent duplicate provenance labels remain');
         check(!(await r.locator('article').innerText()).match(/author review copy|draft prepared for author review|draft for author review/ig),'stale draft label');
       }
       check((await r.locator('#abstract + p').innerText()).length>200,'full abstract missing');
