@@ -19,6 +19,9 @@ const requiredFiles = [
   'sw.js',
   'thank-you.html',
   'privacy.html',
+  'research/index.html',
+  'research/research.css',
+  ...['evidence-gated-autonomy','beyond-green-builds'].flatMap(slug => ['index.html','report.pdf','manuscript.md','reproducibility.zip'].map(file=>`research/${slug}/${file}`)),
 ];
 
 for (const file of requiredFiles) await access(file, constants.R_OK);

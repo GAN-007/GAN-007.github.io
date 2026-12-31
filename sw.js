@@ -1,4 +1,4 @@
-const CACHE = 'gan-portfolio-v5';
+const CACHE = 'gan-portfolio-v6';
 const CORE = [
   './', './index.html', './cv.html', './services.html', './thank-you.html',
   './privacy.html', './operations-diagnostic.html', './ops-intelligence-demo.html',
@@ -7,7 +7,7 @@ const CORE = [
   './assets/js/system-one.mjs?v=5', './assets/images/george-nyamema-hero.webp?v=5', './assets/images/george-nyamema-hero-640.webp?v=5',
   './assets/docs/George_Alfred_Nyamema_CV.pdf', './main.png',
   './assets/images/icon-192.png', './assets/images/icon-512.png',
-  './site.webmanifest'
+  './site.webmanifest', './research/', './research/research.css', './research/evidence-gated-autonomy/', './research/beyond-green-builds/'
 ];
 
 self.addEventListener('install', event => {

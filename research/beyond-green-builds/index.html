@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020a18">
+<meta name="robots" content="index, follow">
+<meta name="author" content="George Alfred Nyamema">
+<title>Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering</title>
+<meta name="description" content="Automated code-generation capabilities can reduce implementation effort, but a generated patch is not necessarily correct merely because it compiles or satisfies a narrow test suite. This report proposes a deterministic acceptance harness for AI-assisted software engineering, combining an explicit behavioral contract, independently expressed expected outcomes, boundary and invalid-input testing, and controlled mutation analysis. A reproducible synthetic experiment assesses three nested acceptance suites on a small pricing function. The candidate set comprises 18 intentionally defective source variants, each with a verified counterexample, and two behavior-preserving controls. The four-input smoke suite detects six defects (33.33%); an 89-input boundary and input-validation suite detects 16 (88.89%); and an expanded 2,266-input suite detects the same 16. Both controls pass every suite. Two isolated input-specific regressions survive even the largest suite, demonstrating that increased test volume is not equivalent to substantially improved defect detection. The experiment evaluates the acceptance mechanism rather than the competence of a particular large language model. It supports a practical workflow in which AI may propose changes, while deterministic checks supply independently reproducible evidence and accountable human reviewers retain release authority.">
+<link rel="canonical" href="https://gan-007.github.io/research/beyond-green-builds/">
+<link rel="icon" href="/main.png" type="image/png">
+<meta property="og:title" content="Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering">
+<meta property="og:description" content="Automated code-generation capabilities can reduce implementation effort, but a generated patch is not necessarily correct merely because it compiles or satisfies a narrow test suite. This report proposes a deterministic acceptance harness for AI-assisted software engineering, combining an explicit behavioral contract, independently expressed expected outcomes, boundary and invalid-input testing, and controlled mutation analysis. A reproducible synthetic experiment assesses three nested acceptance suites on a small pricing function. The candidate set comprises 18 intentionally defective source variants, each with a verified counterexample, and two behavior-preserving controls. The four-input smoke suite detects six defects (33.33%); an 89-input boundary and input-validation suite detects 16 (88.89%); and an expanded 2,266-input suite detects the same 16. Both controls pass every suite. Two isolated input-specific regressions survive even the largest suite, demonstrating that increased test volume is not equivalent to substantially improved defect detection. The experiment evaluates the acceptance mechanism rather than the competence of a particular large language model. It supports a practical workflow in which AI may propose changes, while deterministic checks supply independently reproducible evidence and accountable human reviewers retain release authority.">
+<meta property="og:url" content="https://gan-007.github.io/research/beyond-green-builds/">
+<meta property="og:image" content="https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp">
+<meta property="og:type" content="article">
+<meta name="citation_title" content="Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering">
+<meta name="citation_author" content="George Alfred Nyamema">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://gan-007.github.io/research/beyond-green-builds/report.pdf">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering", "headline": "Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering", "author": {"@type": "Person", "name": "George Alfred Nyamema", "url": "https://gan-007.github.io/", "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}, "datePublished": "2026-12-31", "dateModified": "2026-12-31", "description": "Automated code-generation capabilities can reduce implementation effort, but a generated patch is not necessarily correct merely because it compiles or satisfies a narrow test suite. This report proposes a deterministic acceptance harness for AI-assisted software engineering, combining an explicit behavioral contract, independently expressed expected outcomes, boundary and invalid-input testing, and controlled mutation analysis. A reproducible synthetic experiment assesses three nested acceptance suites on a small pricing function. The candidate set comprises 18 intentionally defective source variants, each with a verified counterexample, and two behavior-preserving controls. The four-input smoke suite detects six defects (33.33%); an 89-input boundary and input-validation suite detects 16 (88.89%); and an expanded 2,266-input suite detects the same 16. Both controls pass every suite. Two isolated input-specific regressions survive even the largest suite, demonstrating that increased test volume is not equivalent to substantially improved defect detection. The experiment evaluates the acceptance mechanism rather than the competence of a particular large language model. It supports a practical workflow in which AI may propose changes, while deterministic checks supply independently reproducible evidence and accountable human reviewers retain release authority.", "url": "https://gan-007.github.io/research/beyond-green-builds/", "mainEntityOfPage": "https://gan-007.github.io/research/beyond-green-builds/", "encoding": {"@type": "MediaObject", "contentUrl": "https://gan-007.github.io/research/beyond-green-builds/report.pdf", "encodingFormat": "application/pdf"}, "isAccessibleForFree": true, "image": "https://gan-007.github.io/assets/images/george-nyamema-hero-640.webp"}</script>
+<link rel="stylesheet" href="/research/research.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell nav">
+<a href="/" class="brand">GN <span>George Nyamema</span></a>
+<nav aria-label="Primary navigation"><a href="/">Portfolio</a><a href="/research/" >Research</a></nav>
+</div></header>
+<main id="main" class="shell article-shell"><article>
+<p class="breadcrumb"><a href="/research/">Research</a> / Technical report</p>
+<header class="article-header">
+<p class="kicker">Software assurance · Synthetic mutation testing</p>
+<h1>Beyond Green Builds: Deterministic Acceptance Harnesses and Mutation-Based Evaluation for AI-Assisted Software Engineering</h1>
+<div class="byline"><img src="/assets/images/george-nyamema-hero-640.webp" width="80" height="80" alt="Portrait of George Alfred Nyamema"><div><strong>George Alfred Nyamema</strong><p><time datetime="2026-12-31">31 December 2026</time> · Version 1.0</p><p>Independent technical report · Not peer-reviewed</p></div></div>
+<div class="actions top-actions"><a class="button" href="report.pdf" type="application/pdf">PDF full text</a><a class="button secondary" href="reproducibility.zip" download>Reproducibility ZIP</a></div></header>
+<div class="prose">
+<h2 id="abstract">Abstract</h2>
+<p>Automated code-generation capabilities can reduce implementation effort, but a generated patch is not necessarily correct merely because it compiles or satisfies a narrow test suite. This report proposes a deterministic acceptance harness for AI-assisted software engineering, combining an explicit behavioral contract, independently expressed expected outcomes, boundary and invalid-input testing, and controlled mutation analysis. A reproducible synthetic experiment assesses three nested acceptance suites on a small pricing function. The candidate set comprises 18 intentionally defective source variants, each with a verified counterexample, and two behavior-preserving controls. The four-input smoke suite detects six defects (33.33%); an 89-input boundary and input-validation suite detects 16 (88.89%); and an expanded 2,266-input suite detects the same 16. Both controls pass every suite. Two isolated input-specific regressions survive even the largest suite, demonstrating that increased test volume is not equivalent to substantially improved defect detection. The experiment evaluates the acceptance mechanism rather than the competence of a particular large language model. It supports a practical workflow in which AI may propose changes, while deterministic checks supply independently reproducible evidence and accountable human reviewers retain release authority.</p>
+<p><strong>Keywords:</strong> AI-assisted software engineering; software quality; deterministic acceptance criteria; mutation analysis; test adequacy; software supply chain; regression validation; reproducibility.</p>
+<h2 id="introduction">1. Introduction</h2>
+<p>An engineering team evaluating a proposed code change faces two separate questions: Does the change implement the intended behavior, and did it introduce unintended behavior? For AI-assisted development these questions cannot reliably be answered by linguistic plausibility or a model’s confidence. An AI agent may generate a convincing explanation for code that mishandles an exact threshold, accepts malformed input, silently changes a result type, or introduces a regression outside the requested change.</p>
+<p>The central thesis of this technical report is that AI-assisted software engineering should make evidence of behavioral acceptance an independent architectural component. A model can assist with analysis, implementation and test suggestions, but the release decision should depend on a versioned behavioral contract and a controlled execution environment. Tests should challenge independently specified outcomes, and their effectiveness should itself be assessed.</p>
+<p>This separation has direct implications for organizational engineering governance: a green build is an observation under a particular set of tests, not a mathematical proof of correctness. Consequently, the quality of the acceptance harness matters as much as the apparent quality of generated code.</p>
+<p>The contribution of this work is deliberately modest and reproducible: a prototype harness, a fixed synthetic benchmark, measured mutation scores, a documented failure analysis, and a proposed deployment workflow. No proprietary system, employer data or production workload is involved.</p>
+<h2 id="related-work-and-conceptual-foundation">2. Related work and conceptual foundation</h2>
+<h3 id="repository-level-evaluation-of-language-models">2.1 Repository-level evaluation of language models</h3>
+<p>The authors of SWE-bench assembled 2,294 software engineering problems associated with real GitHub issues across 12 Python repositories [1]. Their benchmark illustrates the difficulty of evaluating software changes in realistic contexts: code generation is not merely the production of an isolated answer, but the modification of an existing project that must continue behaving as expected.</p>
+<p>The experiment in this report is not a reproduction of SWE-bench. It isolates a smaller problem: how effective is the acceptance suite when presented with intentionally defective versions of the same narrowly specified function? These approaches are complementary. Repository benchmarks evaluate model-generated changes against issue-level expectations; the present harness evaluates the discriminating power of a fixed set of checks.</p>
+<h3 id="mutation-analysis-and-test-effectiveness">2.2 Mutation analysis and test effectiveness</h3>
+<p>Mutation analysis introduces controlled defects and measures whether tests expose them. Just and colleagues investigated whether mutation detection relates to real-fault detection using 357 real faults in five open-source applications [2]. Their findings support a positive relationship, while recognizing limitations in the ability of artificial faults to represent all real defects.</p>
+<p>The present experiment follows that distinction. Every mutant in the denominator has a verified counterexample, but its frequency is not a forecast of production defect frequency. An acceptance suite can distinguish all selected mutants while still overlooking a different class of regression. Equally, a test suite that detects more mutants is not necessarily sufficient to establish security, accessibility, performance, or correctness in a distributed system.</p>
+<h3 id="secure-software-development">2.3 Secure software development</h3>
+<p>The National Institute of Standards and Technology’s Secure Software Development Framework (SSDF) provides practices intended for incorporation into software development lifecycles to reduce vulnerabilities and address their underlying causes [3]. A controlled, evidence-based acceptance workflow is consistent with that objective. The framework proposed here is an engineering recommendation, not a NIST certification or a demonstration of comprehensive SSDF compliance.</p>
+<h2 id="research-questions">3. Research questions</h2>
+<p>The synthetic experiment asks:</p>
+<ol type="1">
+<li>How many specified defects are detected by a small smoke suite compared with a suite that includes contract boundaries and invalid inputs?</li>
+<li>Does adding substantially more regularly sampled cases produce additional detections for the same selected mutants?</li>
+<li>Can the suites accept both a reference implementation and a valid alternative implementation without relying on source-code similarity?</li>
+<li>What concrete failure modes remain undetected, and what do they imply about acceptance claims?</li>
+</ol>
+<h2 id="proposed-acceptance-architecture">4. Proposed acceptance architecture</h2>
+<p>The proposed system separates three dimensions: generation, verification and authorization.</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Evidence artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intent</td>
+<td>Define scope, constraints, non-goals and behavioral contract before editing</td>
+<td>Versioned specification</td>
+</tr>
+<tr class="even">
+<td>Candidate</td>
+<td>Model or developer proposes a patch</td>
+<td>Patch identity and diff</td>
+</tr>
+<tr class="odd">
+<td>Verification</td>
+<td>Isolated execution of independently specified checks</td>
+<td>Test logs, counterexamples, environment and artifact hashes</td>
+</tr>
+<tr class="even">
+<td>Adequacy</td>
+<td>Evaluate the test suite against representative known faults</td>
+<td>Mutation outcomes and known survivors</td>
+</tr>
+<tr class="odd">
+<td>Authorization</td>
+<td>Review risk, remaining uncertainty and operational readiness</td>
+<td>Recorded release decision</td>
+</tr>
+<tr class="even">
+<td>Operations</td>
+<td>Observe deployed behavior and support safe rollback</td>
+<td>Versioned telemetry, incident and rollback records</td>
+</tr>
+</tbody>
+</table></div>
+<p>An AI agent must not be permitted to change acceptance expectations merely to make its own candidate pass. This can be supported through protected test paths, independent reviewer approval for test modifications, immutable execution logs, isolated credentials and constrained execution. A necessary correction to the acceptance oracle should be reviewed separately because it changes the meaning of success.</p>
+<p>The harness should evaluate at least input validation, exact output semantics and expected failure categories. Real systems additionally need non-functional tests, including authorization controls, concurrency, database migrations, timeouts and rollback rehearsals. The synthetic prototype focuses exclusively on deterministic functional behavior.</p>
+<h2 id="experiment-methodology">5. Experiment methodology</h2>
+<h3 id="experimental-subject-and-domain-contract">5.1 Experimental subject and domain contract</h3>
+<p>The synthetic subject is a deterministic purchase-total function:</p>
+<p><code>total(subtotal, member) -&gt; integer cents</code></p>
+<p>This artificial domain avoids floating-point ambiguity and has explicit boundary conditions. It represents no actual company or financial product.</p>
+<ul>
+<li>Subtotal must be exactly an integer from 0 through 1,000,000 cents, inclusive. A Boolean value is not an integer for this contract.</li>
+<li>Membership must be exactly Boolean.</li>
+<li>Invalid input raises ValueError.</li>
+<li>A member with subtotal of at least 10,000 cents receives a 10% discount, rounded down to whole cents and limited to 5,000 cents.</li>
+<li>Non-members and members below the threshold receive no discount.</li>
+<li>A fee of 500 cents applies only when the net subtotal is positive and strictly less than 5,000 cents.</li>
+<li>The result is exactly the integer sum of net subtotal and fee.</li>
+</ul>
+<p>Formally, for a valid subtotal s and membership flag m:</p>
+<ul>
+<li>D(s,m) = min(floor(s/10), 5000) if m and s ≥ 10000; otherwise 0.</li>
+<li>N(s,m) = s − D(s,m).</li>
+<li>F(N) = 500 if 0 &lt; N &lt; 5000; otherwise 0.</li>
+<li>T(s,m) = N + F(N).</li>
+</ul>
+<p>The implementation calculates integer division; the oracle instead uses exact rational arithmetic for the discount and explicit interval membership for validation and fees. The oracle evaluates outcome value, type and exception class. An equal-looking floating-point value does not satisfy the integer-value contract.</p>
+<h3 id="candidate-selection">5.2 Candidate selection</h3>
+<p>The benchmark contains 20 complete candidate implementations. C01 is the reference. C02 is a refactor that expresses input validation, discount arithmetic and fee logic differently without intentionally changing contract behavior. M01–M18 are manually specified, single-source-substitution defective variants, including off-by-one comparisons, wrong arithmetic, invalid-input acceptance and isolated conditional regressions.</p>
+<p>Each of the 18 mutants is independently checked against the oracle with a designated counterexample. The runner raises an assertion error if the counterexample does not distinguish the candidate from the oracle. This establishes that every included mutant is non-equivalent to the specified behavior; it does not establish that the chosen set represents all likely defects. The designated witnesses are not automatically inserted into the acceptance suites.</p>
+<p>The full candidate source is preserved in candidate_sources.json so that the exact modifications can be inspected. No external model or API is called during the evaluation.</p>
+<h3 id="acceptance-suites">5.3 Acceptance suites</h3>
+<p>Three nested suites are compared:</p>
+<ul>
+<li><strong>Smoke:</strong> Four hand-selected valid inputs, reflecting very limited initial regression coverage.</li>
+<li><strong>Boundary:</strong> The smoke suite plus selected ranges surrounding fee, eligibility and discount-cap thresholds, paired with membership states and invalid-input fixtures.</li>
+<li><strong>Bounded grid:</strong> All boundary cases plus a dense grid of small subtotals and regularly spaced samples throughout the admissible range. Despite its larger size, it is not exhaustive over the full domain.</li>
+</ul>
+<p>Test inputs are deduplicated by their type-preserving string representations. This is important because Python treats Boolean and integer values as equal in some comparisons, even though the application contract deliberately distinguishes them.</p>
+<p>The suites are applied to every candidate under the same oracle. A candidate fails when any test has a mismatching result, type or exception category. Evaluation retains the first counterexample and the total number of mismatching inputs. Each case is executed once per candidate per suite during acceptance testing.</p>
+<h3 id="metrics">5.4 Metrics</h3>
+<p>Let M be the set of verified non-equivalent mutants and K(S) be the number rejected by suite S. The mutation score is defined as:</p>
+<p><strong>Mutation score(S) = 100 × K(S) / |M|.</strong></p>
+<p>The control pass count is reported separately, so a suite that rejects correct implementations cannot appear successful solely by rejecting many mutants. The two control implementations are intentionally non-faulty, but their passing is evidence under these suites rather than a proof of full-domain equivalence.</p>
+<p>The suite sizes, pass decisions, per-candidate mismatches, first counterexamples and separately verified witness cases are included in the machine-readable evidence. Timings are deliberately excluded from the conclusions because no controlled performance benchmarking was undertaken.</p>
+<h3 id="reproduction-and-data-provenance">5.5 Reproduction and data provenance</h3>
+<p>The Python standard-library script was executed with Python 3.12.16. All fixtures and variants are synthetic. No random sampling, networking, external service, production record, or dependency installation is required. A repeat execution reproduced the same SHA-256 hashes for the evaluator, complete results, candidate sources and console summary.</p>
+<p>Run from the companion artifact directory:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> evaluate.py</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> <span class="at">-c</span> checksums.sha256</span></code></pre></div>
+<p>A different Python version changes the version metadata recorded in results.json and can therefore change its checksum while preserving the test decisions. The code requires Python 3.10 or newer.</p>
+<p>Generated artifacts include results.json (full structured record), results.csv (60 candidate-suite decision rows), candidate_sources.json (20 candidate source texts), run-summary.json and checksums.sha256. There are 47,180 candidate-input acceptance evaluations across the three independent suite runs, plus separate witness checks.</p>
+<h2 id="results">6. Results</h2>
+<h3 id="aggregate-detection">6.1 Aggregate detection</h3>
+<p>The observed results are:</p>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Acceptance suite</th>
+<th style="text-align: right;">Unique inputs</th>
+<th style="text-align: right;">Defects detected</th>
+<th style="text-align: right;">Mutation score</th>
+<th style="text-align: right;">Known defects surviving</th>
+<th style="text-align: right;">Valid controls passing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Smoke</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6/18</td>
+<td style="text-align: right;">33.33%</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="even">
+<td>Boundary</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">16/18</td>
+<td style="text-align: right;">88.89%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="odd">
+<td>Bounded grid</td>
+<td style="text-align: right;">2,266</td>
+<td style="text-align: right;">16/18</td>
+<td style="text-align: right;">88.89%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The boundary suite improves the observed score by 55.56 percentage points relative to the smoke suite (using exact fractions before rounding). It detects ten additional defects without rejecting either control. Increasing the size from 89 to 2,266 cases adds 2,177 inputs but no additional mutant detections. This is a concrete example where test-case diversity directed by the contract matters more than sheer volume.</p>
+<h3 id="defect-level-outcomes">6.2 Defect-level outcomes</h3>
+<div class="table-scroll" role="region" aria-label="Research data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Synthetic change</th>
+<th>Smoke</th>
+<th>Boundary</th>
+<th>Bounded grid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M01</td>
+<td>Exclusive membership threshold</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M02</td>
+<td>Remove membership gate</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M03</td>
+<td>Wrong discount rate</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M04</td>
+<td>Remove discount cap</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M05</td>
+<td>Round discount upward</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M06</td>
+<td>Apply discount below threshold</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M07</td>
+<td>Charge fee at zero</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M08</td>
+<td>Inclusive fee threshold</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M09</td>
+<td>Wrong fee amount</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M10</td>
+<td>Accept negative subtotal</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M11</td>
+<td>Exclude maximum subtotal</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M12</td>
+<td>Accept Boolean subtotal</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M13</td>
+<td>Coerce invalid membership type</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M14</td>
+<td>Return floating-point value</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="odd">
+<td>M15</td>
+<td>Discount cap one cent too low</td>
+<td>Survive</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+<tr class="even">
+<td>M16</td>
+<td>Isolated input-specific regression</td>
+<td>Survive</td>
+<td>Survive</td>
+<td>Survive</td>
+</tr>
+<tr class="odd">
+<td>M17</td>
+<td>Isolated membership-specific regression</td>
+<td>Survive</td>
+<td>Survive</td>
+<td>Survive</td>
+</tr>
+<tr class="even">
+<td>M18</td>
+<td>Add rather than subtract discount</td>
+<td>Detect</td>
+<td>Detect</td>
+<td>Detect</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="surviving-mutations">6.3 Surviving mutations</h3>
+<p>M16 increments the total by one cent only at a subtotal of 123,456 cents. Its designated witness is (123456, False): the expected output is 123,456 cents while the variant returns 123,457 cents.</p>
+<p>M17 decrements the total by one cent only for a member at a subtotal of 876,543 cents. The expected value is 871,543 cents, whereas the faulty implementation returns 871,542 cents.</p>
+<p>Neither input occurs in the regularly spaced grid, and neither is near a known contract boundary. They therefore serve as explicit examples of unforeseen branches escaping all selected suites. They also demonstrate why the presence of a passing build should not be recast as the absence of defects. Source inspection, broader randomized or exhaustive testing when feasible, and targeted follow-up tests may improve coverage.</p>
+<h2 id="interpretation-and-engineering-implications">7. Interpretation and engineering implications</h2>
+<p>The principal result is not that 89 cases is an ideal regression suite size. It is that a boundary-oriented suite was more discriminating than the smoke cases for this particular defect population, and that the additional regularly sampled cases did not catch the deliberately isolated conditions. The composition and purpose of a test suite are distinct from its size.</p>
+<p>A test-oriented acceptance policy should therefore track remaining counterexamples and coverage gaps explicitly. An organization might require evidence of input-validation coverage and risk-appropriate mutation detection before publishing a change; it should avoid treating a numerical mutation score as the only acceptance condition. Equivalent mutants, poorly chosen test oracles and unrealistic seeded changes can distort mutation metrics.</p>
+<p>A practical AI-assisted workflow could require the AI to produce a change and explain intended behavior, then hand the change to a harness controlled independently. The harness records evidence rather than merely presenting pass/fail. Reviewers can examine actual unexpected values, tests exercised, known survivors and the relation between the patch and the requested behavior. This also gives a model or developer useful feedback for repair without allowing that feedback loop to redefine the acceptance standard.</p>
+<h2 id="deployment-recommendation">8. Deployment recommendation</h2>
+<p>For an existing repository, begin by recording a baseline revision and the intended behavioral change. Add independently reviewed acceptance cases and keep existing regression tests. Run builds with pinned dependencies and a reproducible environment. For ordinary code changes, add linting, type checking, unit and integration tests. For higher-risk changes, include access-control scenarios, migrations, dependency checks, resource limits and failure recovery exercises.</p>
+<p>Mutation checks may be selected according to risk-sensitive modules and scheduled separately when they are expensive. An automated merge should require explicit applicable checks, test provenance and a current review. Production deployment should additionally depend on environment-specific smoke checks, rollback readiness and independent health observations. AI agents should have constrained permissions; test runners should not receive unnecessary secrets, and arbitrary third-party patches should not execute outside an appropriate isolation boundary.</p>
+<p>The prototype deliberately evaluates trusted, literal variants in-process; its use of dynamic compilation is not a recommendation for executing unknown model output in a release controller. Untrusted generated code requires suitable containment and no access to production credentials or sensitive data.</p>
+<h2 id="limitations-and-future-work">9. Limitations and future work</h2>
+<p>The experiment uses one small function, a hand-selected suite and 18 hand-selected mutants. Artifact generation and suite design are not independent randomized research activities, so no inference about production defect frequencies or statistically generalizable model performance is justified. No large language model was benchmarked, no external model-generated patches were collected, and no real repository change was evaluated. The two behavior-preserving controls provide only a limited check against erroneous rejection.</p>
+<p>Additionally, the oracle and reference share a mathematical contract that might itself be incomplete. The oracle being expressed differently does not establish its correctness independently of human review. The test harness checks one deterministic call; it cannot detect unexpected side effects or establish behavior under concurrency, state transitions, network failures, or hostile inputs in a production environment.</p>
+<p>A useful next experiment would compare a larger, preregistered set of fault operators and independently curated defects across several representative services, including stateful API endpoints, database transactions and asynchronous jobs. A more comprehensive design would measure coverage, mutant subsumption, equivalence detection, execution costs, and the rate at which actual human- and model-generated patches survive the same gate. Any comparative model evaluation should use documented model configurations, fixed tasks, repeated trials where appropriate, and an independently held-out acceptance suite.</p>
+<h2 id="conclusion">10. Conclusion</h2>
+<p>AI-assisted engineering benefits from separating plausible proposals from independently reproducible acceptance evidence. In the defined synthetic study, contract-directed boundary and validation checks detected 16 of 18 verified defects compared with six detected by smoke tests. An expanded regular grid achieved the same result, and two intentionally seeded edge cases remained undetected. The evidence illustrates a bounded but valuable principle: strong software verification needs carefully selected behavioral checks, explicit known limitations, and accountable release decisions. The accompanying artifacts allow the reported observations to be inspected and reproduced without access to private data or services.</p>
+<h2 id="references">References</h2>
+<p>[1] Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., &amp; Narasimhan, K. (2024). <em>SWE-bench: Can Language Models Resolve Real-world Github Issues?</em> International Conference on Learning Representations (ICLR). <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html">Official conference publication</a>.</p>
+<p>[2] Just, R., Jalali, D., Inozemtseva, L., Ernst, M. D., Holmes, R., &amp; Fraser, G. (2014). <em>Are mutants a valid substitute for real faults in software testing?</em> Proceedings of the ACM SIGSOFT 22nd Symposium on the Foundations of Software Engineering, 654–665. <a href="https://homes.cs.washington.edu/~mernst/pubs/mutation-effectiveness-fse2014-abstract.html">Authors’ publication record and article</a>.</p>
+<p>[3] Souppaya, M., Scarfone, K., &amp; Dodson, D. (2022). <em>Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities.</em> NIST Special Publication 800-218. <a href="https://csrc.nist.gov/pubs/sp/800/218/final">Official report</a>. DOI: <a href="https://doi.org/10.6028/NIST.SP.800-218">10.6028/NIST.SP.800-218</a>.</p>
+<h2 id="disclosure-and-publication-status">Disclosure and publication status</h2>
+<p>This report was drafted with OpenAI AI assistance, including construction and execution of its synthetic prototype and synthesis of the verified cited sources. The reported experimental observations are outputs of the accompanying executable code, not results from private employer systems. George Alfred Nyamema authorized publication under his name. The experiment was implemented and executed with AI assistance, and the supplied code and results permit independent verification. This is an independent technical report, not a peer-reviewed paper, journal article, formal thesis, or certification.</p>
+
+</div>
+<section class="download-band" aria-labelledby="repro-title"><h2 id="repro-title">Full report and reproducibility files</h2>
+<p>These free files reproduce the synthetic experiment described above. The PDF contains searchable text.</p>
+<div class="actions"><a class="button" href="report.pdf" type="application/pdf">Read or download PDF</a><a class="button secondary" href="reproducibility.zip" download>Download reproducibility ZIP</a><a href="manuscript.md">Markdown source</a></div></section>
+<p><a href="/research/">← All research reports</a></p></article></main>
+<footer class="shell"><p>© 2026 George Alfred Nyamema · Independent technical research · <a href="/privacy.html">Privacy</a></p></footer>
+</body>
+</html>
